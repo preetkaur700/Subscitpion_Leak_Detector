@@ -403,16 +403,17 @@ export default function SubscriptionsList() {
 
   return (
     <section className="dashboard-section subscriptions-page" aria-label="Subscriptions Management">
-      <header className="subscriptions-heading subscriptions-premium-heading">
-        <div className="subscriptions-heading-main">
-          <span className="subscriptions-title-icon" aria-hidden="true"><FaCalendarAlt /></span>
-          <div>
-            <h1>Subscriptions</h1>
-            <p>Track your recurring plans, monthly commitments, upcoming renewals, and subscription history.</p>
+      <header className="payments-header subscriptions-header">
+        <div className="payments-topbar dashboard-topbar subscriptions-topbar">
+          <div className="payments-topbar-left dashboard-topbar-left">
+            <span className="payments-title-icon" aria-hidden="true"><FaCalendarAlt /></span>
+            <div>
+              <h1 className="dashboard-page-title">Subscriptions</h1>
+              <p className="dashboard-page-subtitle">Track your recurring plans, monthly commitments, upcoming renewals, and subscription history.</p>
+            </div>
           </div>
-        </div>
 
-        <div className="subscriptions-header-controls">
+          <div className="dashboard-topbar-right payments-global-controls subscriptions-header-controls">
           <CurrencySelector currentCurrency={currency} onCurrencyChange={onSelectCurrency} />
           <NotificationBell />
           <div className="header-profile-dropdown-wrap" ref={profileDropdownRef}>
@@ -444,6 +445,7 @@ export default function SubscriptionsList() {
                 </button>
               </div>
             )}
+          </div>
           </div>
         </div>
       </header>
@@ -698,6 +700,7 @@ export default function SubscriptionsList() {
                   <div className="subscriptions-card-header">
                     <div>
                       <h2>
+                        <FaLayerGroup className="subscriptions-card-heading-icon" aria-hidden="true" />
                         {section.title}{" "}
                         <span className="sub-count-tag">({section.items.length})</span>
                       </h2>

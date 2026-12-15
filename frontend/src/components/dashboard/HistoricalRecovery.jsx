@@ -4,6 +4,8 @@ import {
   LuClock,
   LuExternalLink,
   LuHistory,
+  LuMail,
+  LuFilter,
   LuPencil,
   LuRefreshCw,
   LuSearch,
@@ -218,12 +220,13 @@ export default function HistoricalRecovery({
       <section className="historical-scan-card">
         <div className="historical-scan-info">
           <div className="historical-scan-title-row">
-            <LuHistory className="historical-title-icon" aria-hidden="true" />
+            <span className="historical-title-icon-wrap" aria-hidden="true"><LuMail className="historical-title-icon" /></span>
             <h2>Historical Gmail Recovery</h2>
           </div>
           <p>
-            Scan 12–36 months of Gmail receipts, renewals, trials, and cancellations. Unverified old plans are never automatically marked cancelled.
+            Scan 12–36 months of Gmail receipts, renewals, trials, and cancellations.
           </p>
+          <small className="historical-scan-safety">Unverified old plans are never automatically marked cancelled.</small>
         </div>
 
         <div className="historical-scan-actions">
@@ -317,24 +320,24 @@ export default function HistoricalRecovery({
 
       {/* 5 Summary Cards */}
       <div className="historical-summary-grid">
-        <article>
-          <span>Verified Historical</span>
+        <article className="historical-summary-verified">
+          <span className="historical-summary-label"><i aria-hidden="true"><LuCheck /></i>Verified Historical</span>
           <strong>{summary.total_discovered}</strong>
         </article>
-        <article>
-          <span>Cancelled</span>
+        <article className="historical-summary-cancelled">
+          <span className="historical-summary-label"><i aria-hidden="true"><LuX /></i>Cancelled</span>
           <strong>{summary.cancelled}</strong>
         </article>
-        <article>
-          <span>Expired</span>
+        <article className="historical-summary-expired">
+          <span className="historical-summary-label"><i aria-hidden="true"><LuClock /></i>Expired</span>
           <strong>{summary.expired}</strong>
         </article>
-        <article>
-          <span>Previously Active</span>
+        <article className="historical-summary-previous">
+          <span className="historical-summary-label"><i aria-hidden="true"><LuHistory /></i>Previously Active</span>
           <strong>{summary.previously_active || 0}</strong>
         </article>
-        <article className={summary.needs_verification > 0 ? "is-highlight-warning" : ""}>
-          <span>Needs Verification</span>
+        <article className={`historical-summary-needs-verification ${summary.needs_verification > 0 ? "is-highlight-warning" : ""}`}>
+          <span className="historical-summary-label"><i aria-hidden="true"><LuShieldAlert /></i>Needs Verification</span>
           <strong>{summary.needs_verification}</strong>
         </article>
       </div>
@@ -365,6 +368,10 @@ export default function HistoricalRecovery({
 
       {/* Filters & Search */}
       <div className="subscriptions-controls-bar historical-controls-bar">
+        <div className="historical-controls-heading">
+          <LuFilter aria-hidden="true" />
+          <div><strong>Search &amp; Filter History</strong><small>Find subscriptions and supporting Gmail evidence.</small></div>
+        </div>
         <div className="sub-search-input-wrap">
           <LuSearch className="sub-search-icon" aria-hidden="true" />
           <input
@@ -416,7 +423,7 @@ export default function HistoricalRecovery({
           <div className="historical-state-box">Loading historical subscription records...</div>
         ) : error ? (
           <div className="historical-state-box is-error">{error}</div>
-        ) : (
+        ) : filteredItems.length ? (
           <div className="subscriptions-table-scroll">
             <table>
               <thead>
@@ -554,15 +561,14 @@ export default function HistoricalRecovery({
                   </tr>
                 ))}
 
-                {!filteredItems.length && (
-                  <tr className="subscriptions-empty-row">
-                    <td colSpan="9" className="subscriptions-empty">
-                      No verified historical subscriptions found.
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
+          </div>
+        ) : (
+          <div className="historical-empty-state">
+            <span className="historical-empty-illustration" aria-hidden="true"><LuMail /><LuHistory /></span>
+            <h3>No verified historical subscriptions found.</h3>
+            <p>Scan Gmail history or adjust your search and status filters to review recovered plans.</p>
           </div>
         )}
       </section>
