@@ -1,0 +1,564 @@
+/* =========================================
+   HERO - BRIGHT LAVENDER + DEEP NAVY + PURPLE
+========================================= */
+
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: 650px;
+  box-sizing: border-box;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 132px 5% 130px;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 10% 18%,
+      rgba(232, 213, 255, 0.6),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 90% 18%,
+      rgba(243, 233, 255, 0.9),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      rgba(232, 213, 255, 0.55),
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 15% 82%,
+      rgba(147, 51, 234, 0.06),
+      transparent 40%
+    ),
+    #fbf9ff;
+}
+
+
+/* =========================================
+   SUBTLE BACKGROUND CIRCLES
+========================================= */
+
+.hero-bg-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.hero-bg-circle {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.hero-bg-circle-1 {
+  width: 340px;
+  height: 340px;
+  top: -70px;
+  left: -90px;
+  background: rgba(243, 233, 255, 0.65);
+  border: 1px solid rgba(232, 213, 255, 0.75);
+}
+
+.hero-bg-circle-2 {
+  width: 420px;
+  height: 420px;
+  top: 40px;
+  right: -130px;
+  background: rgba(232, 213, 255, 0.34);
+  border: 1px solid rgba(216, 180, 254, 0.35);
+}
+
+.hero-bg-circle-3 {
+  width: 210px;
+  height: 210px;
+  bottom: 95px;
+  left: 8%;
+  background: rgba(243, 233, 255, 0.38);
+  border: 1px solid rgba(147, 51, 234, 0.09);
+}
+
+
+/* =========================================
+   HERO CONTENT
+========================================= */
+
+.hero-left {
+  position: relative;
+  z-index: 5;
+
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.hero-left h1 {
+  margin: 0 auto;
+  max-width: 660px;
+
+  color: #17143a;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(40px, 4.7vw, 68px);
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.hero-left h1 .hero-highlight {
+  display: inline-block;
+  background: linear-gradient(135deg, #a855f7 0%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-left p {
+  max-width: 540px;
+  margin: 22px auto 0;
+
+  color: #55516b;
+  font-size: 18px;
+  line-height: 1.65;
+  font-weight: 400;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.primary,
+.secondary {
+  height: 50px;
+  padding: 0 30px;
+  border-radius: 12px;
+
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.primary {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, #9333ea 0%, #6d28d9 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(147, 51, 234, 0.24);
+}
+
+.primary:hover {
+  background: linear-gradient(135deg, #a855f7 0%, #5b21b6 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(109, 40, 217, 0.34);
+}
+
+.secondary {
+  border: 1.5px solid #9333ea;
+  background: #ffffff;
+  color: #7c3aed;
+  box-shadow: 0 4px 12px rgba(23, 20, 58, 0.05);
+}
+
+.secondary:hover {
+  background: #faf5ff;
+  border-color: #6d28d9;
+  color: #6d28d9;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(147, 51, 234, 0.14);
+}
+
+
+/* =========================================
+   RIGHT-SIDE 3D FINTECH ILLUSTRATION
+========================================= */
+
+.hero-illustration {
+  position: absolute;
+  z-index: 4;
+  right: clamp(18px, 3vw, 52px);
+  top: 49%;
+  transform: translateY(-50%);
+
+  width: clamp(220px, 21.5vw, 325px);
+  aspect-ratio: 1 / 0.96;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Main Floating Analytics Card */
+.hero-3d-card {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px 16px 14px;
+  border-radius: 20px;
+
+  background: linear-gradient(160deg, #ffffff 0%, #fbf9ff 100%);
+  border: 1px solid #e8d5ff;
+
+  box-shadow:
+    0 22px 44px rgba(109, 40, 217, 0.13),
+    0 4px 12px rgba(23, 20, 58, 0.05);
+
+  transform: perspective(900px) rotateY(-8deg) rotateX(4deg);
+  animation: heroFloat 6s ease-in-out infinite;
+}
+
+@keyframes heroFloat {
+  0%,
+  100% {
+    transform: perspective(900px) rotateY(-8deg) rotateX(4deg) translateY(0);
+  }
+  50% {
+    transform: perspective(900px) rotateY(-8deg) rotateX(4deg) translateY(-6px);
+  }
+}
+
+.hero-card-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.hero-card-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hero-card-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e8d5ff;
+}
+
+.hero-card-dots span:first-child {
+  background: #c084fc;
+}
+
+.hero-card-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f3e9ff;
+  border: 1px solid #e8d5ff;
+  color: #6d28d9;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.hero-card-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.hero-card-metric .metric-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #55516b;
+}
+
+.hero-card-metric .metric-value {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #17143a;
+  line-height: 1.15;
+}
+
+.hero-bar-chart {
+  width: 100%;
+  padding: 8px 6px 4px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #fbf9ff;
+  border: 1px solid #f3e9ff;
+}
+
+.bar-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Small Floating Payment Card */
+.hero-mini-paycard {
+  position: absolute;
+  left: -8%;
+  bottom: 4%;
+  z-index: 6;
+
+  width: 52%;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border-radius: 13px;
+
+  background: linear-gradient(135deg, #9333ea 0%, #6d28d9 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 14px 28px rgba(109, 40, 217, 0.24);
+
+  transform: perspective(700px) rotateY(-10deg) rotateX(6deg);
+  text-align: left;
+}
+
+.paycard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.paycard-chip {
+  width: 18px;
+  height: 13px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.paycard-brand {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(243, 233, 255, 0.9);
+}
+
+.paycard-digits {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+/* Golden Coins */
+.hero-gold-coins {
+  position: absolute;
+  right: -4%;
+  bottom: -2%;
+  z-index: 6;
+  width: 28%;
+  filter: drop-shadow(0 8px 14px rgba(180, 83, 9, 0.16));
+}
+
+.coins-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Floating Icon Tiles (Bell & Calendar) */
+.hero-float-tile {
+  position: absolute;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+
+  background: #ffffff;
+  border: 1px solid #e8d5ff;
+  box-shadow: 0 12px 24px rgba(109, 40, 217, 0.12);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-tile-bell {
+  top: 12%;
+  left: -8%;
+}
+
+.hero-tile-calendar {
+  top: -5%;
+  right: 8%;
+}
+
+.tile-svg {
+  width: 22px;
+  height: 22px;
+}
+
+
+/* =========================================
+   BOTTOM DECORATIVE WAVES
+========================================= */
+
+.hero-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 118px;
+  pointer-events: none;
+  z-index: 2;
+  line-height: 0;
+}
+
+.hero-waves svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* =========================================
+   RESPONSIVENESS
+========================================= */
+
+@media (max-width: 1180px) {
+  .hero-left {
+    max-width: 520px;
+  }
+
+  .hero-left h1 {
+    font-size: clamp(36px, 4.3vw, 52px);
+  }
+
+  .hero-illustration {
+    width: clamp(205px, 21vw, 265px);
+    right: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    gap: 36px;
+    min-height: auto;
+    padding: 112px 5% 98px;
+  }
+
+  .hero-left {
+    max-width: 600px;
+  }
+
+  .hero-left h1 {
+    font-size: clamp(34px, 6.2vw, 50px);
+    letter-spacing: -0.025em;
+  }
+
+  .hero-left p {
+    margin-top: 18px;
+    font-size: 16.5px;
+  }
+
+  .hero-buttons {
+    margin-top: 26px;
+  }
+
+  .hero-illustration {
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+    width: min(300px, 78vw);
+    margin: 4px auto 0;
+  }
+
+  .hero-waves {
+    height: 88px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 100px 20px 78px;
+    gap: 30px;
+    overflow-x: hidden;
+  }
+
+  .hero-bg-circle-1 {
+    width: 220px;
+    height: 220px;
+    top: -40px;
+    left: -80px;
+  }
+
+  .hero-bg-circle-2 {
+    width: 240px;
+    height: 240px;
+    right: -90px;
+  }
+
+  .hero-bg-circle-3 {
+    display: none;
+  }
+
+  .hero-left h1 {
+    font-size: clamp(30px, 8.2vw, 38px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-left p {
+    margin-top: 16px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    width: 100%;
+    margin-top: 24px;
+  }
+
+  .primary,
+  .secondary {
+    width: 100%;
+    max-width: 280px;
+    height: 48px;
+  }
+
+  .hero-illustration {
+    width: min(260px, 76vw);
+  }
+
+  .hero-mini-paycard {
+    left: -4%;
+  }
+
+  .hero-tile-bell {
+    left: -4%;
+    width: 38px;
+    height: 38px;
+  }
+
+  .hero-tile-calendar {
+    right: 4%;
+    width: 38px;
+    height: 38px;
+  }
+
+  .tile-svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .hero-waves {
+    height: 60px;
+  }
+}

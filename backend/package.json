@@ -1,0 +1,50 @@
+{
+  "name": "subscription-leak-detector",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test:security": "node test_security_audit.js",
+    "test:gemini": "node test_gemini_configuration.js",
+    "test:skip": "node verify_skip_scenarios.js",
+    "test:gmail-filtering": "node verify_gmail_account_filtering.js",
+    "test:auth": "node verify_auth_dashboard_fix.js",
+    "test:auth-flows": "node test_auth_flows.js",
+    "test:two-factor": "node test_email_otp_flow.js",
+    "test:email": "node test_email_service.js",
+    "test:email-integration": "node test_email_integration.js",
+    "test:email-delivery": "node scripts/test_email_delivery.js",
+    "test:integrations": "node test_integrations_suite.js",
+    "test:fx": "node test_live_fx_conversion.js",
+    "test:original-email": "node test_view_original_email.js",
+    "test:usage-analytics": "node --test test_usage_analytics.js",
+    "test:phase2:mysql": "node --test test/test_database_safety.js test/phase2_mysql_persistence.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "@google/genai": "^2.23.0",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.3",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.0",
+    "googleapis": "^174.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.23.1",
+    "nodemailer": "^10.0.0",
+    "pdf-parse": "^2.4.5",
+    "web-push": "^3.6.7",
+    "xlsx": "^0.18.5"
+  }
+}

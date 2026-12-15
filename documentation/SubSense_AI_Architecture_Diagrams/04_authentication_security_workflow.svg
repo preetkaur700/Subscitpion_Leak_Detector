@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 750" width="100%" height="100%" style="background-color: #0b1120; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <rect x="25" y="20" width="1050" height="55" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="45" y="55" font-size="20" font-weight="bold" fill="#f8fafc">SubSense AI — Enterprise Authentication, Security &amp; Session Management</text>
+
+  <!-- Flow 1: Local Registration & Verification -->
+  <g transform="translate(30, 95)">
+    <rect width="1040" height="135" rx="10" fill="#1e293b" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="20" y="28" font-size="15" font-weight="bold" fill="#818cf8">Flow A: User Registration &amp; Email Verification (OWASP Compliant)</text>
+    <rect x="20" y="45" width="220" height="70" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="30" y="68" font-size="11" font-weight="bold" fill="#38bdf8">1. POST /api/auth/register</text>
+    <text x="30" y="86" font-size="10" fill="#cbd5e1">Validates name, email, pwd</text>
+    <text x="30" y="100" font-size="10" fill="#cbd5e1">bcrypt.hash(password, 12 rounds)</text>
+
+    <text x="250" y="85" font-size="18" fill="#6366f1">➔</text>
+
+    <rect x="280" y="45" width="220" height="70" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="290" y="68" font-size="11" font-weight="bold" fill="#38bdf8">2. Issue Verification Token</text>
+    <text x="290" y="86" font-size="10" fill="#cbd5e1">crypto.randomBytes(32)</text>
+    <text x="290" y="100" font-size="10" fill="#cbd5e1">Store SHA-256 hash in DB (24h)</text>
+
+    <text x="510" y="85" font-size="18" fill="#6366f1">➔</text>
+
+    <rect x="540" y="45" width="220" height="70" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="550" y="68" font-size="11" font-weight="bold" fill="#38bdf8">3. Deliver SMTP Email</text>
+    <text x="550" y="86" font-size="10" fill="#cbd5e1">Nodemailer sends link</text>
+    <text x="550" y="100" font-size="10" fill="#cbd5e1">Simulated mode if SMTP absent</text>
+
+    <text x="770" y="85" font-size="18" fill="#6366f1">➔</text>
+
+    <rect x="800" y="45" width="220" height="70" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="810" y="68" font-size="11" font-weight="bold" fill="#10b981">4. Verify &amp; Activate</text>
+    <text x="810" y="86" font-size="10" fill="#cbd5e1">User clicks link in browser</text>
+    <text x="810" y="100" font-size="10" fill="#cbd5e1">UPDATE email_verified = 1</text>
+  </g>
+
+  <!-- Flow 2: Login with Brute-Force & Timing Attack Defenses -->
+  <g transform="translate(30, 250)">
+    <rect width="1040" height="150" rx="10" fill="#1e293b" stroke="#0ea5e9" stroke-width="1.5"/>
+    <text x="20" y="28" font-size="15" font-weight="bold" fill="#38bdf8">Flow B: Secure Sign-In &amp; Defense-in-Depth Protection</text>
+    
+    <rect x="20" y="45" width="230" height="85" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="30" y="68" font-size="11" font-weight="bold" fill="#38bdf8">1. POST /api/auth/login</text>
+    <text x="30" y="86" font-size="10" fill="#cbd5e1">• Rate limiter (15 per 15m window)</text>
+    <text x="30" y="100" font-size="10" fill="#cbd5e1">• Lockout check (locked_until &gt; NOW)</text>
+    <text x="30" y="116" font-size="10" fill="#f59e0b">• Dummy compare on 404 (No timing leak)</text>
+
+    <text x="260" y="90" font-size="18" fill="#0ea5e9">➔</text>
+
+    <rect x="290" y="45" width="230" height="85" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="300" y="68" font-size="11" font-weight="bold" fill="#38bdf8">2. Password &amp; Verification Check</text>
+    <text x="300" y="86" font-size="10" fill="#cbd5e1">• bcrypt.compare(pwd, hash)</text>
+    <text x="300" y="100" font-size="10" fill="#cbd5e1">• Increment failed_login_attempts</text>
+    <text x="300" y="116" font-size="10" fill="#ef4444">• 5 failures =&gt; 15 min lock</text>
+
+    <text x="530" y="90" font-size="18" fill="#0ea5e9">➔</text>
+
+    <rect x="560" y="45" width="230" height="85" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="570" y="68" font-size="11" font-weight="bold" fill="#38bdf8">3. createSession() in MySQL</text>
+    <text x="570" y="86" font-size="10" fill="#cbd5e1">• Generate UUID session ID (sid)</text>
+    <text x="570" y="100" font-size="10" fill="#cbd5e1">• Store SHA-256 hash of refresh token</text>
+    <text x="570" y="116" font-size="10" fill="#cbd5e1">• Record IP &amp; User Agent</text>
+
+    <text x="800" y="90" font-size="18" fill="#0ea5e9">➔</text>
+
+    <rect x="830" y="45" width="190" height="85" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="840" y="68" font-size="11" font-weight="bold" fill="#10b981">4. Dual-Token Handshake</text>
+    <text x="840" y="86" font-size="10" fill="#cbd5e1">• Body: JWT token (id, email, sid)</text>
+    <text x="840" y="102" font-size="10" fill="#cbd5e1">• Cookie: subsense_refresh</text>
+    <text x="840" y="116" font-size="10" fill="#cbd5e1">(HttpOnly, SameSite=Lax)</text>
+  </g>
+
+  <!-- Flow 3: Google OAuth 2.0 with Nonce & State Security -->
+  <g transform="translate(30, 420)">
+    <rect width="1040" height="150" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+    <text x="20" y="28" font-size="15" font-weight="bold" fill="#10b981">Flow C: Google OAuth 2.0 Sign-In &amp; Anti-CSRF Cryptographic State</text>
+    
+    <rect x="20" y="45" width="230" height="85" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="30" y="68" font-size="11" font-weight="bold" fill="#38bdf8">1. GET /api/auth/google</text>
+    <text x="30" y="86" font-size="10" fill="#cbd5e1">• createOAuthState(res, { purpose })</text>
+    <text x="30" y="100" font-size="10" fill="#cbd5e1">• Sets state JWT with unique nonce</text>
+    <text x="30" y="116" font-size="10" fill="#cbd5e1">• HttpOnly cookie: subsense_oauth_sid</text>
+
+    <text x="260" y="90" font-size="18" fill="#10b981">➔</text>
+
+    <rect x="290" y="45" width="230" height="85" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="300" y="68" font-size="11" font-weight="bold" fill="#38bdf8">2. Google Consent Screen</text>
+    <text x="300" y="86" font-size="10" fill="#cbd5e1">• scopes: openid, email, profile</text>
+    <text x="300" y="100" font-size="10" fill="#cbd5e1">• User consents to identity</text>
+    <text x="300" y="116" font-size="10" fill="#cbd5e1">• Google redirects to callback with code</text>
+
+    <text x="530" y="90" font-size="18" fill="#10b981">➔</text>
+
+    <rect x="560" y="45" width="230" height="85" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="570" y="68" font-size="11" font-weight="bold" fill="#38bdf8">3. validateOAuthState()</text>
+    <text x="570" y="86" font-size="10" fill="#cbd5e1">• Timing-safe nonce comparison</text>
+    <text x="570" y="100" font-size="10" fill="#cbd5e1">• consumedNonces in-memory replay check</text>
+    <text x="570" y="116" font-size="10" fill="#cbd5e1">• Reject HTTP Parameter Pollution (HPP)</text>
+
+    <text x="800" y="90" font-size="18" fill="#10b981">➔</text>
+
+    <rect x="830" y="45" width="190" height="85" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="840" y="68" font-size="11" font-weight="bold" fill="#10b981">4. Safe Account Linking</text>
+    <text x="840" y="84" font-size="10" fill="#cbd5e1">• If account has password,</text>
+    <text x="840" y="98" font-size="10" fill="#ef4444">  BLOCK takeover attempt</text>
+    <text x="840" y="114" font-size="10" fill="#cbd5e1">• Otherwise create/link &amp; redirect</text>
+  </g>
+
+  <!-- Flow 4: Session Refresh & Rotation -->
+  <g transform="translate(30, 590)">
+    <rect width="1040" height="135" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="20" y="26" font-size="14" font-weight="bold" fill="#f59e0b">Flow D: Token Refresh &amp; Replay Attack Invalidation</text>
+    <text x="20" y="50" font-size="11" fill="#cbd5e1">1. Frontend presents HttpOnly subsense_refresh cookie &lt;session_id&gt;.&lt;token&gt; to /api/auth/refresh.</text>
+    <text x="20" y="68" font-size="11" fill="#cbd5e1">2. sessionHelper hashes token and verifies matching hash in MySQL sessions table.</text>
+    <text x="20" y="86" font-size="11" fill="#cbd5e1">3. <tspan fill="#ef4444" font-weight="bold">Replay Detection:</tspan> If an old/used token is presented, ALL user sessions are instantly revoked (Breach containment).</text>
+    <text x="20" y="104" font-size="11" fill="#cbd5e1">4. Valid request generates fresh refresh token, updates DB hash, issues new JWT access token, and returns in response.</text>
+  </g>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" width="100%" height="100%" style="background-color: #0b1120; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <rect x="25" y="20" width="1050" height="60" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="45" y="56" font-size="20" font-weight="bold" fill="#f8fafc">SubSense AI — Frontend to Backend Communication Protocol</text>
+
+  <!-- Left: React Frontend -->
+  <rect x="30" y="100" width="300" height="560" rx="12" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+  <rect x="30" y="100" width="300" height="40" rx="12" fill="#4f46e5"/>
+  <text x="50" y="126" font-size="15" font-weight="bold" fill="#fff">React Frontend (Browser)</text>
+
+  <g transform="translate(45, 160)">
+    <rect width="270" height="75" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="13" font-weight="bold" fill="#38bdf8">1. User Action Triggers Request</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• Dashboard load / Tab click</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• Sync Gmail / Upload receipt</text>
+  </g>
+  <g transform="translate(45, 255)">
+    <rect width="270" height="85" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="13" font-weight="bold" fill="#38bdf8">2. apiClient.js Interceptor</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• Checks token expiry (30s buffer)</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• If expired, calls refreshAccessToken()</text>
+    <text x="15" y="74" font-size="11" fill="#cbd5e1">• Injects Authorization: Bearer &lt;JWT&gt;</text>
+  </g>
+  <g transform="translate(45, 360)">
+    <rect width="270" height="75" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="13" font-weight="bold" fill="#38bdf8">3. Transparent 401 Recovery</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• If 401 returned, single refresh call</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• Replays pending original request</text>
+  </g>
+  <g transform="translate(45, 455)">
+    <rect width="270" height="85" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="13" font-weight="bold" fill="#38bdf8">4. UI State Updates</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• Optimistic updates &amp; loading spinner</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• Outlet context updates child views</text>
+    <text x="15" y="74" font-size="11" fill="#cbd5e1">• Dispatches session expiry event</text>
+  </g>
+
+  <!-- Middle: Network & Security Tunnel -->
+  <rect x="360" y="100" width="380" height="560" rx="12" fill="#1e293b" stroke="#0ea5e9" stroke-width="2"/>
+  <rect x="360" y="100" width="380" height="40" rx="12" fill="#0284c7"/>
+  <text x="380" y="126" font-size="15" font-weight="bold" fill="#fff">Network &amp; Security Transit</text>
+
+  <g transform="translate(375, 160)">
+    <rect width="350" height="100" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="12" font-weight="bold" fill="#10b981">Dual-Token Credential Security</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• Short-lived JWT (15m/7d): in Auth Header</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• Long-lived Refresh Token: in HttpOnly Cookie</text>
+    <text x="15" y="74" font-size="11" fill="#cbd5e1">• SameSite: Lax, Secure in production</text>
+    <text x="15" y="90" font-size="11" fill="#cbd5e1">• Cookie inaccessible to JavaScript (XSS Immune)</text>
+  </g>
+  <g transform="translate(375, 280)">
+    <rect width="350" height="95" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="12" font-weight="bold" fill="#10b981">Perimeter Defense &amp; Rate Limiting</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• CORS: Exact Origin Whitelist matching</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• loginLimit: 15 attempts / 15 mins</text>
+    <text x="15" y="74" font-size="11" fill="#cbd5e1">• refreshLimit: 30 / 15m | syncLimit: 10 / 15m</text>
+    <text x="15" y="90" font-size="11" fill="#cbd5e1">• Body size capped at 250kb (5MB for multer)</text>
+  </g>
+  <g transform="translate(375, 395)">
+    <rect width="350" height="110" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="12" font-weight="bold" fill="#10b981">Standard HTTP Security Headers</text>
+    <text x="15" y="40" font-size="11" fill="#cbd5e1">• X-Content-Type-Options: nosniff</text>
+    <text x="15" y="56" font-size="11" fill="#cbd5e1">• X-Frame-Options: DENY (Anti-Clickjacking)</text>
+    <text x="15" y="72" font-size="11" fill="#cbd5e1">• Strict-Transport-Security: max-age=31536000</text>
+    <text x="15" y="88" font-size="11" fill="#cbd5e1">• Referrer-Policy: strict-origin-when-cross-origin</text>
+    <text x="15" y="102" font-size="11" fill="#cbd5e1">• Permissions-Policy: camera=(), mic=()</text>
+  </g>
+
+  <!-- Right: Express Backend Controllers -->
+  <rect x="770" y="100" width="300" height="560" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+  <rect x="770" y="100" width="300" height="40" rx="12" fill="#059669"/>
+  <text x="790" y="126" font-size="15" font-weight="bold" fill="#fff">Express 5 Route Controllers</text>
+
+  <g transform="translate(785, 160)">
+    <rect width="270" height="75" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="13" font-weight="bold" fill="#38bdf8">1. authMiddleware Execution</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• Verifies JWT cryptographic signature</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• Validates sid session in DB &amp; pwd timestamp</text>
+  </g>
+  <g transform="translate(785, 255)">
+    <rect width="270" height="85" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="13" font-weight="bold" fill="#38bdf8">2. Account Isolation Filter</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• Enforces user_id = req.user.id</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• Prevents IDOR &amp; cross-tenant leaks</text>
+    <text x="15" y="74" font-size="11" fill="#cbd5e1">• Filters by selected connected account</text>
+  </g>
+  <g transform="translate(785, 360)">
+    <rect width="270" height="75" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="13" font-weight="bold" fill="#38bdf8">3. Business Logic Services</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• Deduplication &amp; Merchant Normalization</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• Live FX currency conversion</text>
+  </g>
+  <g transform="translate(785, 455)">
+    <rect width="270" height="85" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="15" y="22" font-size="13" font-weight="bold" fill="#38bdf8">4. Structured JSON Response</text>
+    <text x="15" y="42" font-size="11" fill="#cbd5e1">• Standardized schema { success, data }</text>
+    <text x="15" y="58" font-size="11" fill="#cbd5e1">• HTTP Status Codes (200, 201, 400, 401, 429)</text>
+    <text x="15" y="74" font-size="11" fill="#cbd5e1">• Clear, security-sanitized error codes</text>
+  </g>
+</svg>

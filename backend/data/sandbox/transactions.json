@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "environment": "sandbox",
+  "totalTransactions": 0,
+  "groundTruth": {
+    "expectedRecurring": [],
+    "expectedNonRecurringMerchants": []
+  },
+  "transactions": []
+}
