@@ -62,9 +62,13 @@ flowchart LR
   API --> AUTH[Auth and session middleware]
   API --> G[Gmail OAuth and sync]
   API --> ST[Statement parser and review]
+  
+  
   API --> SMS[SMS parse and ingestion]
+  
   API --> R[Receipt extraction]
   API --> MAN[Manual entry]
+
   G --> DET[Normalization, matching and subscription pipeline]
   SMS --> DET
   R --> DET
@@ -76,17 +80,24 @@ flowchart LR
   PAY --> DB
   SUB --> DB
   BT --> DB
-  API --> AI[AI/local insight service]
+
+  API --> AI[AI/local insight service]  
+  
   API --> NOTIF[Notifications and Web Push]
+  
   API -. optional OAuth/provider APIs .-> EXT[Google / email / configured external services]
 ```
 
 ### Repository layout
 
 - `frontend/src/pages`: route-level screens including landing, auth, dashboard, payments, subscriptions, analytics, insights, settings, SMS, bank callbacks and legal/security pages.
+
 - `frontend/src/components`: shared navigation, dashboard cards, tables, modals and upload flows.
+
 - `frontend/src/services`: browser API clients for auth, payments, subscriptions, Gmail, SMS, receipts, banks/statements, notifications, usage, FX and AI.
+
 - `backend/src/routes`: Express route modules for auth, Gmail, payments, subscriptions, AI, notifications, FX, receipts, SMS, webhooks and usage.
+
 - `backend/src/modules/bankIntegration`: bank provider, consent, statement import/parser, normalizer, routes and sync logic.
 - `backend/src/services`: source ingestion, detection, history/recovery, analytics, notifications, email, AI and synchronization.
 - `backend/src/utils`: matching, normalization, dates, account filtering, auth/security, encryption, audit correction and session helpers.

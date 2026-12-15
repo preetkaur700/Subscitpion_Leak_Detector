@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
-import { useOutletContext } from "react-router-dom";
-import { FaGoogle, FaPlus, FaSearch, FaSyncAlt } from "react-icons/fa";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { FaBars, FaGoogle, FaPlus, FaSearch, FaSyncAlt } from "react-icons/fa";
+import { FiChevronDown, FiLogOut, FiSettings, FiCreditCard, FiCalendar } from "react-icons/fi";
 import ExportButtons from "../components/dashboard/ExportButtons";
 import PaymentTable from "../components/dashboard/PaymentTable";
-import PaymentRailBreakdown from "../components/dashboard/PaymentRailBreakdown";
 import NotificationBell from "../components/dashboard/NotificationBell";
 import CurrencySelector from "../components/dashboard/CurrencySelector";
 import AddSubscriptionModal from "../components/dashboard/AddSubscriptionModal";
@@ -11,6 +11,7 @@ import { startGmailConnection, syncGmailSubscriptions } from "../services/gmailA
 import { ignorePayment, updatePayment } from "../services/paymentApi";
 import { normalizeCurrency } from "../utils/currency";
 import { useCurrency } from "../context/CurrencyContext";
+import { logoutUser } from "../services/apiClient";
 
 const PAGE_SIZE = 20;
 
@@ -21,12 +22,13 @@ export default function PaymentsHistory() {
     selectedAccount,
     selectedCurrency,
     onSelectCurrency,
+    onToggleSidebar,
   } = useOutletContext();
+  const navigate = useNavigate();
   const { baseCurrency, format } = useCurrency();
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [railFilter, setRailFilter] = useState("ALL");
   const [dateRange, setDateRange] = useState("all");
   const [sort, setSort] = useState("newest");
   const [fromDate, setFromDate] = useState("");
@@ -36,6 +38,8 @@ export default function PaymentsHistory() {
   const [syncResult, setSyncResult] = useState(null);
   const [filterTimestamp] = useState(() => Date.now());
   const [showAddModal, setShowAddModal] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileDropdownRef = useRef(null);
 
   const isCreditOrRefund = (p) =>
     String(p?.transaction_direction || "").toUpperCase() === "CREDIT" ||
@@ -59,6 +63,24 @@ export default function PaymentsHistory() {
   );
   const user = dashboard.user || {};
   const userName = user.name || user.email?.split("@")[0] || "User";
+  const userEmail = user.email || "";
+
+  useEffect(() => {
+    function handleOutside(event) {
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target)) {
+        setProfileMenuOpen(false);
+      }
+    }
+    function handleEscape(event) {
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   const enrichedPayments = useMemo(() => {
     const history = new Map();
@@ -160,22 +182,20 @@ export default function PaymentsHistory() {
           .toLowerCase()
           .includes(search.toLowerCase());
 
+        const isSubscriptionPayment =
+          p.category === "SUBSCRIPTION" || p.payment_type === "subscription";
+        const isPotentialRecurringPayment = Boolean(
+          p.is_potential_recurring ||
+          p.recurring_classification === "POTENTIAL_RECURRING" ||
+          p.metadata?.recurring_classification === "POTENTIAL_RECURRING"
+        );
         const matchType =
           type === "all" ||
-          (type === "refund_credit"
-            ? isCreditOrRefund(p)
-            : type === "potential_recurring"
-            ? !isExcludedFromSpending(p) &&
-              Boolean(p.is_potential_recurring || p.recurring_classification === "POTENTIAL_RECURRING")
-            : !isCreditOrRefund(p) &&
-              (type === "subscription" || type === "recurring") &&
-              (p.category === "SUBSCRIPTION" || p.payment_type === "subscription"));
-
-        const rowRail = String(p.payment_rail || p.metadata?.payment_rail || "OTHER").toUpperCase();
-        const matchRail =
-          railFilter === "ALL" ||
-          (Boolean(p.is_bank_transaction || p.payment_rail || p.metadata?.payment_rail) &&
-            rowRail === railFilter);
+          (type === "subscription" && !isCreditOrRefund(p) && isSubscriptionPayment) ||
+          (type === "one_time" &&
+            !isCreditOrRefund(p) &&
+            !isSubscriptionPayment &&
+            !isPotentialRecurringPayment);
 
         const rowStatus = String(
           p.payment_status ||
@@ -200,7 +220,7 @@ export default function PaymentsHistory() {
             paymentTime >= new Date(`${fromDate}T00:00:00`).getTime()) &&
             (!toDate || paymentTime <= new Date(`${toDate}T23:59:59`).getTime()));
 
-        return matchSearch && matchType && matchRail && matchStatus && matchDateRange && matchCustom;
+        return matchSearch && matchType && matchStatus && matchDateRange && matchCustom;
       })
       .sort((a, b) => {
         if (sort === "newest") {
@@ -227,6 +247,7 @@ export default function PaymentsHistory() {
     enrichedPayments,
     search,
     type,
+    statusFilter,
     dateRange,
     sort,
     fromDate,
@@ -295,54 +316,93 @@ export default function PaymentsHistory() {
 
   return (
     <section className="dashboard-section payments-page">
-      <header className="payments-topbar">
-        <div className="payments-topbar-left">
-          <h1>Payments</h1>
-          {hasData && (
-            <label className="payments-search">
-              <FaSearch aria-hidden="true" />
-              <input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search services or amounts..."
-                aria-label="Search payments"
-              />
-            </label>
-          )}
+      <header className="payments-header">
+        <div className="payments-topbar dashboard-topbar">
+          <div className="payments-topbar-left dashboard-topbar-left">
+            <button
+              type="button"
+              className="payments-mobile-menu"
+              onClick={onToggleSidebar}
+              aria-label="Open navigation menu"
+            >
+              <FaBars aria-hidden="true" />
+            </button>
+            <span className="payments-title-icon" aria-hidden="true"><FiCreditCard /></span>
+            <div>
+              <h1 className="dashboard-page-title">Payments</h1>
+              <p className="dashboard-page-subtitle">Track and manage all your payments in one place.</p>
+            </div>
+          </div>
+
+          <div className="dashboard-topbar-right payments-global-controls">
+            <CurrencySelector
+              currentCurrency={currency}
+              onCurrencyChange={onSelectCurrency}
+            />
+            <NotificationBell />
+            <div className="header-profile-dropdown-wrap" ref={profileDropdownRef}>
+              <button
+                type="button"
+                className="header-user-pill"
+                onClick={() => setProfileMenuOpen((open) => !open)}
+                aria-expanded={profileMenuOpen}
+                aria-haspopup="menu"
+              >
+                <span className="header-user-avatar" aria-hidden="true">
+                  {user.picture || user.profile_picture ? <img src={user.picture || user.profile_picture} alt="" referrerPolicy="no-referrer" /> : userName.charAt(0).toUpperCase()}
+                </span>
+                <span className="header-user-name">{userName}</span>
+                <FiChevronDown className="header-user-caret" aria-hidden="true" />
+              </button>
+              {profileMenuOpen && (
+                <div className="header-user-menu" role="menu">
+                  <div className="header-user-menu-info">
+                    <strong>{userName}</strong>
+                    {userEmail && <span>{userEmail}</span>}
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="header-user-menu-item"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      navigate("/settings");
+                    }}
+                  >
+                    <FiSettings aria-hidden="true" />
+                    <span>Account &amp; Theme Settings</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="header-user-menu-item is-danger"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      logoutUser();
+                    }}
+                  >
+                    <FiLogOut aria-hidden="true" />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="dashboard-user-actions payments-topbar-actions">
-          <button
-            className="btn-add-sub-header"
-            onClick={() => setShowAddModal(true)}
-            title="Add subscription manually"
-          >
-            <FaPlus aria-hidden="true" /> <span>Add Subscription</span>
-          </button>
-          <div className="dashboard-user" title={user.email || userName}>
-            <i className="dashboard-user-avatar">
-              {user.profile_picture ? (
-                <img
-                  src={user.profile_picture}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                userName.charAt(0).toUpperCase()
-              )}
-            </i>
-            <span>{userName}</span>
-          </div>
-          <CurrencySelector
-            currentCurrency={currency}
-            onCurrencyChange={onSelectCurrency}
-          />
-          <NotificationBell />
-        </div>
       </header>
+
+      <section className="payments-hero" aria-label="Payments overview">
+        <div className="payments-hero-copy">
+          <span className="payments-hero-kicker">PAYMENTS OVERVIEW</span>
+          <h2>Your Payments at a Glance</h2>
+          <p>All your transactions, spending and subscriptions</p>
+        </div>
+        <div className="payments-hero-art" aria-hidden="true"><FiCreditCard /><span /><i /></div>
+        <button type="button" className="payments-hero-action" onClick={() => setShowAddModal(true)}>
+          <FaPlus aria-hidden="true" /> Add Subscription
+        </button>
+      </section>
 
       {!isConnected && (
         <div className="gmail-alert-banner">
@@ -415,36 +475,31 @@ export default function PaymentsHistory() {
         <>
           <div className="payment-summary-grid">
             <article className="payment-summary-card">
-              <span>Total Payments</span>
+              <div className="payment-summary-label"><span className="payment-summary-icon"><FiCreditCard /></span><span>Total Payments</span></div>
               <strong>{categoryCounts.total}</strong>
               <small>All detected transactions</small>
             </article>
 
             <article className="payment-summary-card spending-card">
-              <span>Total Spending</span>
+              <div className="payment-summary-label"><span className="payment-summary-icon"><FiCreditCard /></span><span>Total Spending</span></div>
               <strong>{format(categoryCounts.total_spend, currency)}</strong>
               <small>Across all payments</small>
             </article>
 
             <article className="payment-summary-card subscription-card">
-              <span>Subscription Payments</span>
+              <div className="payment-summary-label"><span className="payment-summary-icon"><FiCalendar /></span><span>Subscription Payments</span></div>
               <strong>{categoryCounts.subscription}</strong>
               <small>{format(categoryCounts.subscription_spend, currency)} recurring</small>
             </article>
           </div>
 
-          <PaymentRailBreakdown
-            selectedRail={railFilter}
-            onSelectRail={(nextRail) => {
-              setRailFilter(nextRail);
-              setPage(1);
-            }}
-            statusFilter={statusFilter}
-            refreshKey={`${payments.length}-${dashboard?.last_synced_at || ""}`}
-          />
-
           <div className="payment-filters">
+            <div className="payment-filters-heading"><strong>Filters &amp; Search</strong><span>Find and manage transactions</span></div>
             <div className="payment-filter-controls">
+              <label className="payments-search">
+                <FaSearch aria-hidden="true" />
+                <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search services or amounts..." aria-label="Search payments" />
+              </label>
               <select
                 value={type}
                 aria-label="Filter by payment type"
@@ -455,8 +510,7 @@ export default function PaymentsHistory() {
               >
                 <option value="all">All Types</option>
                 <option value="subscription">Subscription</option>
-                <option value="potential_recurring">Potential Recurring{categoryCounts.potential_recurring > 0 ? ` (${categoryCounts.potential_recurring})` : ""}</option>
-                <option value="refund_credit">Refunds &amp; Credits{categoryCounts.refund_credit > 0 ? ` (${categoryCounts.refund_credit})` : ""}</option>
+                <option value="one_time">One-time payment</option>
               </select>
 
               <select

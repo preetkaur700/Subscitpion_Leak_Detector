@@ -19,6 +19,7 @@ const {
 const rateLimit = require("express-rate-limit");
 
 const router = express.Router();
+const SOURCE_PREFERENCE_IDS = new Set(["gmail", "sms", "manual", "upi_google_pay", "upi_phonepe", "upi_paytm"]);
 const generic = { success: true, message: "If an account requires this action, an email has been sent." };
 const isTestEnv = (req) => process.env.NODE_ENV === "test" || req.headers["x-test-client"] === "auth-test-suite";
 const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(process.env.LOGIN_RATE_LIMIT || 15), standardHeaders: true, legacyHeaders: false, skip: isTestEnv, message: { success: false, message: "Too many attempts. Please try again later." } });
@@ -1088,7 +1089,7 @@ router.get("/source-preferences", authMiddleware, async (req, res) => {
     let sources = [];
     try {
       const value = typeof row?.selected_sources === "string" ? JSON.parse(row.selected_sources) : row?.selected_sources;
-      if (Array.isArray(value)) sources = value.filter((source) => ["gmail", "sms", "manual"].includes(source));
+      if (Array.isArray(value)) sources = value.filter((source) => SOURCE_PREFERENCE_IDS.has(source));
     } catch {}
     return res.json({
       success: true,
@@ -1103,7 +1104,7 @@ router.get("/source-preferences", authMiddleware, async (req, res) => {
 });
 
 router.put("/source-preferences", authMiddleware, async (req, res) => {
-  const allowed = new Set(["gmail", "sms", "manual"]);
+  const allowed = SOURCE_PREFERENCE_IDS;
   const provided = req.body?.sources;
   if (!Array.isArray(provided) || provided.length > allowed.size || provided.some((source) => !allowed.has(source))) {
     return res.status(400).json({ success: false, message: "Choose valid subscription sources." });

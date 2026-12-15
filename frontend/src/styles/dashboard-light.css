@@ -1770,11 +1770,7 @@
   border-color: rgba(124, 58, 237, 0.22);
 }
 
-/* Topbar & Header Controls */
-.dashboard.dashboard-light .payments-page .payments-topbar-left h1 {
-  color: #171329;
-}
-
+/* Payments page toolbar controls */
 .dashboard.dashboard-light .payments-page .payments-search {
   background: #ffffff;
   border: 1px solid #e9ddfb;
@@ -2635,21 +2631,11 @@ html[data-theme="light"] .fx-rate-note {
     gap: 12px;
   }
 
-  .dashboard.dashboard-light .payments-page .payments-topbar {
-    gap: 14px;
-  }
-
   .dashboard.dashboard-light .payments-page .payments-search {
     min-width: 0;
     width: 100%;
   }
 
-  .dashboard.dashboard-light .payments-page .payments-topbar-actions {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 8px;
-  }
 }
 
 @media (max-width: 380px) {
@@ -5988,4 +5974,53 @@ html[data-theme="light"] .modal-form-actions .btn-submit:hover:not(:disabled) {
 .stmt-summary-metrics strong {
   font-size: 18px;
   color: #111827;
+}
+
+/* Payments overview banner and compact KPI/filter layout */
+.dashboard.dashboard-light .payments-page .payments-title-icon,
+.dashboard.dashboard-light .payments-page .payment-service-mark {
+  border-color: #e6d8fb;
+  background: linear-gradient(145deg, #f7f0ff, #eee3ff);
+  color: #7134c5;
+}
+.dashboard.dashboard-light .payments-page .payments-hero {
+  border-color: #e4d4fb;
+  background: linear-gradient(110deg, #f5edff 0%, #eee4ff 60%, #e9dcff 100%);
+  box-shadow: 0 8px 24px rgba(91, 33, 182, .08);
+}
+.dashboard.dashboard-light .payments-page .payments-hero h2 { color: #281844; }
+.dashboard.dashboard-light .payments-page .payments-hero p { color: #6f6082; }
+.dashboard.dashboard-light .payments-page .payments-hero-kicker { color: #8250c6; }
+.dashboard.dashboard-light .payments-page .payment-summary-label { color: #171329; }
+.dashboard.dashboard-light .payments-page .payment-summary-card .payment-summary-label > span:last-child { color: #5f536f; }
+.dashboard.dashboard-light .payments-page .payment-summary-card.spending-card .payment-summary-label > span:last-child { color: #fff; }
+.dashboard.dashboard-light .payments-page .payment-filters-heading strong { color: #332447; }
+.dashboard.dashboard-light .payments-page .payment-filters-heading > span { color: #8b8498; }
+.dashboard.dashboard-light .payments-page .payment-filter-controls .payments-search {
+  background: #fff;
+  border-color: #e9ddfb;
+  color: #7c3aed;
+}
+.dashboard.dashboard-light .payments-page .payment-filter-controls .payments-search:focus-within {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, .12);
+}
+.dashboard.dashboard-light .payments-page .payment-filter-controls .payments-search input { color: #171329; }
+.dashboard.dashboard-light .payments-page .payment-row:hover { background: #faf7ff; }
+
+@media (max-width: 1024px) {
+  .dashboard.dashboard-light .payments-page .payment-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .dashboard.dashboard-light .payments-page .payment-summary-card { border-radius: 16px; }
+  .dashboard.dashboard-light .payments-page .payment-summary-card:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .dashboard.dashboard-light .payments-page .payment-summary-grid { grid-template-columns: minmax(0, 1fr); }
+  .dashboard.dashboard-light .payments-page .payment-summary-card:last-child { grid-column: auto; }
 }

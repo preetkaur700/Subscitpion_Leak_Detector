@@ -128,7 +128,10 @@ export default function PaymentTable({ payments, allPayments, onIgnore, onUpdate
                     onClick={() => setSelected(payment)}
                   >
                     <td data-label="Service">
-                      <b className="payment-service-name">{payment.service_name}</b>
+                      <span className="payment-service-identity">
+                        <span className="payment-service-mark" aria-hidden="true">{String(payment.service_name || "P").trim().charAt(0).toUpperCase()}</span>
+                        <b className="payment-service-name">{payment.service_name}</b>
+                      </span>
                       {isDifferentCurrency && (
                         <small>{normalizeCurrency(payment.currency)}</small>
                       )}

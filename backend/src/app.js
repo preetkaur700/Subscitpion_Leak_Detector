@@ -13,6 +13,7 @@ const receiptRoutes = require("./routes/receiptRoutes");
 const smsRoutes = require("./routes/smsRoutes");
 const webhookRoutes = require("./routes/webhookRoutes");
 const bankRoutes = require("./modules/bankIntegration/bank.routes");
+const upiRoutes = require("./modules/upi/upi.routes");
 const usageRoutes = require("./routes/usageRoutes");
 const app = express();
 
@@ -123,6 +124,7 @@ app.use("/api/receipts", receiptRoutes);
 app.use("/api/sms", smsRoutes);
 app.use("/api/webhooks", webhookRoutes);
 app.use("/api/bank", bankRoutes);
+app.use("/api/upi", upiRoutes);
 app.use("/api/usage", usageRoutes);
 
 module.exports = app;

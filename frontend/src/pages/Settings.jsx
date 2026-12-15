@@ -20,6 +20,7 @@ import {
 import { FiMoon, FiSun } from "react-icons/fi";
 import { LuUserRound, LuCable, LuSlidersHorizontal } from "react-icons/lu";
 import { LuShieldCheck, LuMonitorSmartphone, LuKeyRound, LuLogOut, LuClock3, LuCircleCheck, LuCircleX, LuCircleHelp, LuShieldAlert, LuEye, LuEyeOff, LuDownload, LuSmartphone, LuX } from "react-icons/lu";
+import { SiGooglepay, SiPaytm, SiPhonepe } from "react-icons/si";
 import {
   checkPushSubscription,
   getPushPreference,
@@ -57,6 +58,8 @@ import {
   resendTwoFactorCode,
   getSourcePreferences,
 } from "../services/authApi";
+import { getSelectedUpiStatuses } from "../services/upiApi";
+import { getUpiAuthorizationState, isUpiSyncUnavailable, UPI_SOURCE_PROVIDERS } from "../services/upiApiContract";
 import AddCurrencyModal from "../components/dashboard/AddCurrencyModal";
 import { getDashboard } from "../services/dashboardApi";
 import { getSubscriptions } from "../services/subscriptionService";
@@ -425,6 +428,9 @@ export default function Settings() {
   const [connectInputPackage, setConnectInputPackage] = useState("");
   const [connectBusy, setConnectBusy] = useState(false);
   const [connectError, setConnectError] = useState("");
+  const [upiStatuses, setUpiStatuses] = useState([]);
+  const [upiStatusError, setUpiStatusError] = useState("");
+  const [upiStatusLoading, setUpiStatusLoading] = useState(false);
 
   const refreshGmailStatus = async () => {
     try {
@@ -447,10 +453,26 @@ export default function Settings() {
     }
   };
 
+  const refreshUpiStatuses = async () => {
+    setUpiStatusLoading(true);
+    try {
+      const preferences = await getSourcePreferences();
+      const sources = preferences.sources || [];
+      setSelectedSources(sources);
+      const statuses = await getSelectedUpiStatuses(sources);
+      setUpiStatuses(statuses);
+      setUpiStatusError("");
+    } catch (err) {
+      setUpiStatusError(err.message || "Unable to load UPI provider status.");
+    } finally {
+      setUpiStatusLoading(false);
+    }
+  };
+
   useEffect(() => {
     refreshGmailStatus();
     refreshSourceStatuses();
-    getSourcePreferences().then((result) => setSelectedSources(result.sources || [])).catch(() => {});
+    refreshUpiStatuses();
     getSmsImports().then((result) => setSmsImportedCount((result.imports || result.data || []).filter((item) => item.status === "confirmed").length)).catch(() => {});
   }, []);
 
@@ -717,6 +739,15 @@ export default function Settings() {
 
   const isConnected = Boolean(gmail?.connected);
   const syncStatus = gmail?.sync_status || (isConnected ? "active" : "idle");
+  const upiIconBySource = { upi_google_pay: SiGooglepay, upi_phonepe: SiPhonepe, upi_paytm: SiPaytm };
+  const upiAuthorizationLabels = {
+    authorization_pending: "Authorization pending",
+    connected: "Connected",
+    revoked: "Revoked",
+    status_unavailable: "Status unavailable",
+    not_connected: "Not connected",
+  };
+  const selectedUpiSources = selectedSources.filter((source) => UPI_SOURCE_PROVIDERS[source]);
 
   return (
     <section className="dashboard-section settings-page">
@@ -1211,6 +1242,44 @@ export default function Settings() {
                 </div>
               );
             })}
+            {selectedUpiSources.map((source) => {
+              const descriptor = UPI_SOURCE_PROVIDERS[source];
+              const item = upiStatuses.find((entry) => entry.provider?.id === descriptor.id);
+              const statusError = item?.error || (upiStatusError ? new Error(upiStatusError) : null);
+              const authorizationState = getUpiAuthorizationState(item?.connection, statusError || (!item && !upiStatusLoading ? new Error("Provider status was not returned.") : null));
+              const syncUnavailable = isUpiSyncUnavailable(item?.provider);
+              const Icon = upiIconBySource[source];
+              const providerName = item?.provider?.name || descriptor.name;
+              const statusLabel = upiAuthorizationLabels[authorizationState];
+
+              return (
+                <div className="source-integration-card upi-source-integration-card" key={source}>
+                  <div className="source-integration-header">
+                    <div className="source-brand-info">
+                      <div className="source-brand-icon icon-upi"><Icon /></div>
+                      <div className="source-brand-titles">
+                        <h4>{providerName}</h4>
+                        <p>UPI transaction source</p>
+                      </div>
+                    </div>
+                    <span className="upi-settings-badge is-selected">Selected</span>
+                  </div>
+                  <div className="source-integration-body">
+                    <div>Provider connection status is loaded from the authenticated UPI status endpoint.</div>
+                    <div className="upi-settings-statuses" aria-live="polite">
+                      <span className={`upi-settings-badge status-${authorizationState}`}>{statusLabel}</span>
+                      {syncUnavailable === true && <span className="upi-settings-badge sync-unavailable">Sync unavailable</span>}
+                      {syncUnavailable === null && <span className="upi-settings-badge sync-unavailable">Sync status unavailable</span>}
+                      {upiStatusLoading && !item && <span className="upi-settings-muted">Checking provider status…</span>}
+                    </div>
+                    {statusError && <div className="upi-settings-error" role="status">{statusError.message || "Unable to load provider status."}</div>}
+                  </div>
+                </div>
+              );
+            })}
+            {upiStatusError && selectedUpiSources.length === 0 && (
+              <p className="upi-settings-error" role="status">{upiStatusError}</p>
+            )}
           </div>
         </SettingsCard>
 

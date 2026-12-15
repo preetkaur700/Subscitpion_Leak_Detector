@@ -610,3 +610,5 @@
     transition-duration: .01ms !important;
   }
 }
+
+.upi-settings-statuses{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.upi-settings-badge,.source-selected-badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;background:#f2eaff;color:#6330a0}.upi-settings-badge.status-authorization_pending,.upi-settings-badge.status-revoked,.upi-settings-badge.sync-unavailable{background:#fff4df;color:#75500b}.upi-settings-badge.status-connected{background:#e7f8ef;color:#176b3b}.upi-settings-badge.status-status_unavailable{background:#fff0f0;color:#9c3030}.upi-settings-error{margin:10px 0 0;color:#a3263a;font-size:.86rem}.upi-settings-muted{color:var(--theme-muted,#77758b);font-size:.83rem}.source-brand-icon.icon-upi{background:#f1e8ff;color:#7132c6}

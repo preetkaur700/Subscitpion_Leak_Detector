@@ -2,8 +2,8 @@
  * Normalizes a machine-readable source string into a user-friendly display label.
  * PURELY for UI presentation — NEVER modifies or invents data.
  *
- * @param {string} source - e.g. "gmail", "manual", "google_play", "financial_aggregator"
- * @returns {string} Formatted label (e.g. "Gmail", "Google Play", "Financial Aggregator")
+ * @param {string} source - e.g. "gmail", "manual", "google_play"
+ * @returns {string} Formatted label (e.g. "Gmail", "Google Play")
  */
 export function formatSourceLabel(source) {
   if (!source || typeof source !== "string") {
@@ -22,8 +22,7 @@ export function formatSourceLabel(source) {
   }
   if (normalized === "upi") return "UPI";
 
-  // Dynamic formatter for ANY future unknown source:
-  // e.g. "financial_aggregator" -> "Financial Aggregator", "bank_account" -> "Bank Account"
+  // Dynamic formatter for future unknown sources.
   return normalized
     .replace(/[_-]+/g, " ")
     .split(" ")

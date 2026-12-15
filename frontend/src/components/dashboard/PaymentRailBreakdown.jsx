@@ -115,7 +115,7 @@ export default function PaymentRailBreakdown({
         </div>
       ) : totalAll === 0 ? (
         <p className="rail-empty-state">
-          No bank transactions found yet. Sync a connected bank account to view payment rail breakdown.
+          No statement transactions found yet. Upload a bank statement to view payment rail breakdown.
         </p>
       ) : rails.length === 0 ? (
         <p className="rail-empty-state">

@@ -1,18 +1,26 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useOutletContext, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import {
+  FaArrowRight,
   FaCalendarAlt,
   FaCheckCircle,
+  FaCoins,
+  FaCreditCard,
   FaExternalLinkAlt,
+  FaFilter,
   FaGoogle,
+  FaHistory,
   FaInfoCircle,
+  FaLayerGroup,
   FaPlus,
   FaRedo,
+  FaRobot,
   FaSearch,
   FaShieldAlt,
   FaSyncAlt,
   FaTimes,
 } from "react-icons/fa";
+import { FiChevronDown, FiLogOut, FiSettings } from "react-icons/fi";
 import NotificationBell from "../components/dashboard/NotificationBell";
 import CurrencySelector from "../components/dashboard/CurrencySelector";
 import AddSubscriptionModal from "../components/dashboard/AddSubscriptionModal";
@@ -29,6 +37,7 @@ import {
 } from "../services/subscriptionService";
 import { startGmailConnection, syncGmailSubscriptions } from "../services/gmailApi";
 import { updateSubscriptionStatus } from "../services/paymentApi";
+import { logoutUser } from "../services/apiClient";
 import { formatCurrency, normalizeCurrency } from "../utils/currency";
 import {
   formatCalendarDate,
@@ -132,6 +141,32 @@ function serviceAvatarColor(name = "") {
   return colors[[...name].reduce((t, l) => t + l.charCodeAt(0), 0) % colors.length];
 }
 
+function SubscriptionServiceIcon({ subscription }) {
+  const [imageUnavailable, setImageUnavailable] = useState(false);
+  const serviceName = String(subscription.service_name || "");
+  const iconUrl = subscription.logo_url || subscription.icon_url || subscription.service_icon_url;
+  const FallbackIcon = /chatgpt|openai/i.test(serviceName) ? FaRobot : FaCreditCard;
+
+  return (
+    <span
+      className="subscription-service-icon"
+      style={{ background: serviceAvatarColor(serviceName) }}
+      aria-hidden="true"
+    >
+      {iconUrl && !imageUnavailable ? (
+        <img
+          src={iconUrl}
+          alt=""
+          loading="lazy"
+          onError={() => setImageUnavailable(true)}
+        />
+      ) : (
+        <FallbackIcon className="subscription-service-fallback-icon" />
+      )}
+    </span>
+  );
+}
+
 export default function SubscriptionsList() {
   const {
     dashboard,
@@ -139,6 +174,7 @@ export default function SubscriptionsList() {
     selectedAccount,
     onSelectCurrency,
   } = useOutletContext();
+  const navigate = useNavigate();
   const { baseCurrency, format, convert } = useCurrency();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeView, setActiveView] = useState(() =>
@@ -159,11 +195,12 @@ export default function SubscriptionsList() {
 
   // Modals & User Actions
   const [selectedSub, setSelectedSub] = useState(null);
-  const [modalEditMode, setModalEditMode] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [savingStatus, setSavingStatus] = useState(false);
   const [syncingGmail, setSyncingGmail] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileDropdownRef = useRef(null);
 
   const user = dashboard?.user || {};
   const userName = user.name || user.email?.split("@")[0] || "User";
@@ -171,6 +208,23 @@ export default function SubscriptionsList() {
     baseCurrency || dashboard?.fx_metadata?.base_currency || "INR"
   );
   const isConnected = Boolean(dashboard?.gmail_connected);
+
+  useEffect(() => {
+    function handleOutside(event) {
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target)) {
+        setProfileMenuOpen(false);
+      }
+    }
+    function handleEscape(event) {
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   const loadData = useCallback(async (signal) => {
     setLoading(true);
@@ -260,20 +314,6 @@ export default function SubscriptionsList() {
     }
   }
 
-  async function handleQuickCancel(sub) {
-    if (!sub || savingStatus) return;
-    setSavingStatus(true);
-    try {
-      await updateSubscriptionStatus(sub.id, "cancelled");
-      await loadData();
-      if (refreshDashboard) await refreshDashboard();
-    } catch (e) {
-      window.alert(e.message || "Unable to cancel subscription.");
-    } finally {
-      setSavingStatus(false);
-    }
-  }
-
   // Summary metrics strictly grounded in backend subscription records
   const summary = useMemo(() => {
     const active = subscriptionsList.filter((s) => {
@@ -349,56 +389,81 @@ export default function SubscriptionsList() {
     });
   }, [subscriptionsList]);
 
+  const nextRenewal = useMemo(() => {
+    return [...nearRenewals]
+      .filter((subscription) => parseCalendarToUtcDate(subscription.next_billing_date))
+      .sort(
+        (a, b) =>
+          parseCalendarToUtcDate(a.next_billing_date).getTime() -
+          parseCalendarToUtcDate(b.next_billing_date).getTime()
+      )[0] || null;
+  }, [nearRenewals]);
+
   const hasAnySubscriptions = subscriptionsList.length > 0;
 
   return (
     <section className="dashboard-section subscriptions-page" aria-label="Subscriptions Management">
-      <header className="subscriptions-heading">
-        <div>
-          <h1>Subscriptions</h1>
-          <p>Track your recurring plans, monthly commitments, upcoming renewals, and subscription history.</p>
+      <header className="subscriptions-heading subscriptions-premium-heading">
+        <div className="subscriptions-heading-main">
+          <span className="subscriptions-title-icon" aria-hidden="true"><FaCalendarAlt /></span>
+          <div>
+            <h1>Subscriptions</h1>
+            <p>Track your recurring plans, monthly commitments, upcoming renewals, and subscription history.</p>
+          </div>
         </div>
 
-        <div className="dashboard-user-actions">
-          <button
-            type="button"
-            className="btn-add-sub-header"
-            onClick={() => setShowAddModal(true)}
-            title="Add subscription manually"
-          >
-            <FaPlus aria-hidden="true" /> <span>Add Subscription</span>
-          </button>
-
-          {isConnected && (
+        <div className="subscriptions-header-controls">
+          <CurrencySelector currentCurrency={currency} onCurrencyChange={onSelectCurrency} />
+          <NotificationBell />
+          <div className="header-profile-dropdown-wrap" ref={profileDropdownRef}>
             <button
               type="button"
-              className="subscription-refresh-btn"
-              onClick={refresh}
-              disabled={syncingGmail}
+              className="header-user-pill"
+              onClick={() => setProfileMenuOpen((open) => !open)}
+              aria-expanded={profileMenuOpen}
+              aria-haspopup="menu"
+              title={user.email || userName}
             >
-              <FaSyncAlt className={syncingGmail ? "subscription-spin" : ""} aria-hidden="true" />
-              <span>{syncingGmail ? "Refreshing..." : "Refresh Gmail"}</span>
+              <span className="header-user-avatar" aria-hidden="true">
+                {user.picture || user.profile_picture ? <img src={user.picture || user.profile_picture} alt="" referrerPolicy="no-referrer" /> : userName.charAt(0).toUpperCase()}
+              </span>
+              <span className="header-user-name">{userName}</span>
+              <FiChevronDown className="header-user-caret" aria-hidden="true" />
             </button>
-          )}
-
-          <div className="dashboard-user" title={user.email || userName}>
-            <i className="dashboard-user-avatar" aria-hidden="true">
-              {user.profile_picture ? (
-                <img src={user.profile_picture} alt="" referrerPolicy="no-referrer" />
-              ) : (
-                userName.charAt(0).toUpperCase()
-              )}
-            </i>
-            <span>{userName}</span>
+            {profileMenuOpen && (
+              <div className="header-user-menu" role="menu">
+                <div className="header-user-menu-info">
+                  <strong>{userName}</strong>
+                  {user.email && <span>{user.email}</span>}
+                </div>
+                <button type="button" role="menuitem" className="header-user-menu-item" onClick={() => { setProfileMenuOpen(false); navigate("/settings"); }}>
+                  <FiSettings aria-hidden="true" /> <span>Account &amp; Theme Settings</span>
+                </button>
+                <button type="button" role="menuitem" className="header-user-menu-item is-danger" onClick={() => { setProfileMenuOpen(false); logoutUser(); }}>
+                  <FiLogOut aria-hidden="true" /> <span>Logout</span>
+                </button>
+              </div>
+            )}
           </div>
-
-          <CurrencySelector
-            currentCurrency={currency}
-            onCurrencyChange={onSelectCurrency}
-          />
-          <NotificationBell />
         </div>
       </header>
+
+      <section className="subscriptions-hero" aria-label="Subscription overview">
+        <div className="subscriptions-hero-copy">
+          <span className="subscriptions-hero-eyebrow">YOUR RECURRING PLANS</span>
+          <h2>Manage Your <span>Subscriptions</span></h2>
+          <p>Keep track of your recurring payments and never miss a renewal.</p>
+          <button type="button" className="subscriptions-hero-add" onClick={() => setShowAddModal(true)}>
+            <FaPlus aria-hidden="true" /> Add Subscription
+          </button>
+        </div>
+        <div className="subscriptions-hero-art" aria-hidden="true">
+          <span className="subscriptions-hero-orbit subscriptions-hero-orbit-one" />
+          <span className="subscriptions-hero-orbit subscriptions-hero-orbit-two" />
+          <div className="subscriptions-hero-calendar"><FaCalendarAlt /><b /><i /></div>
+          <div className="subscriptions-hero-payment"><FaCreditCard /><span /></div>
+        </div>
+      </section>
 
       {/* Clean Section Switcher: Active & Tracked vs Historical Recovery */}
       <div className="subscriptions-view-tabs" role="tablist" aria-label="Subscription Views">
@@ -409,7 +474,7 @@ export default function SubscriptionsList() {
           className={`sub-view-tab-btn ${activeView === "overview" ? "active" : ""}`}
           onClick={() => switchView("overview")}
         >
-          Subscriptions Overview
+          <FaLayerGroup aria-hidden="true" /> Subscriptions Overview
         </button>
         <button
           type="button"
@@ -418,7 +483,7 @@ export default function SubscriptionsList() {
           className={`sub-view-tab-btn ${activeView === "historical" ? "active" : ""}`}
           onClick={() => switchView("historical")}
         >
-          Historical Recovery
+          <FaHistory aria-hidden="true" /> Historical Recovery
         </button>
       </div>
 
@@ -515,26 +580,43 @@ export default function SubscriptionsList() {
           ) : (
             <>
               {/* Compact 3-Card Summary */}
-              <div className="subscription-summary-grid">
-                <article>
-                  <span>Monthly Recurring Cost</span>
+              <div className="subscription-summary-grid premium-subscription-summary">
+                <article className="subscription-cost-summary">
+                  <div className="subscription-summary-card-heading">
+                    <span>Monthly Recurring Cost</span>
+                    <span className="subscription-summary-icon" aria-hidden="true"><FaCoins /></span>
+                  </div>
                   <strong>{format(summary.monthly, currency)}</strong>
                   <small>Estimated monthly commitment</small>
                 </article>
                 <article>
-                  <span>Active Subscriptions</span>
+                  <div className="subscription-summary-card-heading">
+                    <span>Active Subscriptions</span>
+                    <span className="subscription-summary-icon" aria-hidden="true"><FaCheckCircle /></span>
+                  </div>
                   <strong>{summary.active}</strong>
-                  <small>Currently active plans</small>
+                  <small className="subscription-active-indicator"><i aria-hidden="true" /> Currently active plans</small>
                 </article>
                 <article>
-                  <span>Upcoming Renewals</span>
+                  <div className="subscription-summary-card-heading">
+                    <span>Upcoming Renewals</span>
+                    <span className="subscription-summary-icon" aria-hidden="true"><FaCalendarAlt /></span>
+                  </div>
                   <strong>{nearRenewals.length}</strong>
-                  <small>Next 30 days</small>
+                  <small>
+                    {nextRenewal
+                      ? `Next: ${formatDate(nextRenewal.next_billing_date)} · ${formatRenewalTypeLabel(nextRenewal.renewal_type)}`
+                      : "No renewals in the next 30 days"}
+                  </small>
                 </article>
               </div>
 
               {/* Search & Filter Bar */}
-              <div className="subscriptions-controls-bar">
+              <div className="subscriptions-controls-bar premium-subscriptions-controls">
+                <div className="subscriptions-filter-heading">
+                  <FaFilter aria-hidden="true" />
+                  <div><strong>Filters &amp; Search</strong><small>Find subscriptions by service, status, or source.</small></div>
+                </div>
                 <div className="sub-search-input-wrap">
                   <FaSearch className="sub-search-icon" aria-hidden="true" />
                   <input
@@ -557,7 +639,7 @@ export default function SubscriptionsList() {
                   )}
                 </div>
 
-                <div className="sub-filter-controls">
+                <div className="sub-filter-controls premium-sub-filter-controls">
                   <select
                     id="status-filter-select"
                     className="sub-filter-select"
@@ -572,26 +654,28 @@ export default function SubscriptionsList() {
                     ))}
                   </select>
 
-                  {availableSources.length > 1 && (
-                    <select
-                      id="source-filter-select"
-                      className="sub-filter-select"
-                      value={sourceFilter}
-                      onChange={(e) => setSourceFilter(e.target.value)}
-                      aria-label="Filter by subscription source"
-                    >
-                      <option value="all">All Sources</option>
-                      {availableSources.map((src) => (
-                        <option key={src.name} value={src.name}>
-                          {formatSourceLabel(src.name)}
-                        </option>
-                      ))}
-                    </select>
-                  )}
+                  <select
+                    id="source-filter-select"
+                    className="sub-filter-select"
+                    value={sourceFilter}
+                    onChange={(e) => setSourceFilter(e.target.value)}
+                    aria-label="Filter by subscription source"
+                  >
+                    <option value="all">All Sources</option>
+                    {availableSources.map((src) => (
+                      <option key={src.name} value={src.name}>
+                        {formatSourceLabel(src.name)}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="button" className="subscriptions-filter-refresh" onClick={refresh} disabled={!isConnected || syncingGmail} title={isConnected ? "Refresh subscriptions from Gmail" : "Connect Gmail to enable refresh"}>
+                    <FaSyncAlt className={syncingGmail ? "subscription-spin" : ""} aria-hidden="true" />
+                    <span>{syncingGmail ? "Refreshing..." : "Refresh"}</span>
+                  </button>
                 </div>
               </div>
 
-              <div className="subscriptions-content-grid" style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <div className="subscriptions-content-grid">
                 {[
                   {
                     key: "confirmed",
@@ -645,19 +729,12 @@ export default function SubscriptionsList() {
                               key={s.id}
                               className="subscription-row"
                               onClick={() => {
-                                setModalEditMode(false);
                                 setSelectedSub(s);
                               }}
                             >
                               <td data-label="Service">
                                 <div className="sub-service-cell">
-                                  <span
-                                    className="subscription-service-icon"
-                                    style={{ background: serviceAvatarColor(s.service_name) }}
-                                    aria-hidden="true"
-                                  >
-                                    {s.service_name?.slice(0, 1).toUpperCase()}
-                                  </span>
+                                  <SubscriptionServiceIcon subscription={s} />
                                   <div>
                                     <strong className="sub-service-name">{s.service_name}</strong>
                                     <small>
@@ -727,36 +804,11 @@ export default function SubscriptionsList() {
                                     className="subscription-view-btn"
                                     onClick={(event) => {
                                       event.stopPropagation();
-                                      setModalEditMode(false);
                                       setSelectedSub(s);
                                     }}
                                   >
-                                    View Details
+                                    View Details <FaArrowRight aria-hidden="true" />
                                   </button>
-                                  <button
-                                    type="button"
-                                    className="historical-action-pill verify"
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      setModalEditMode(true);
-                                      setSelectedSub(s);
-                                    }}
-                                  >
-                                    Edit
-                                  </button>
-                                  {displayStatus.key !== "cancelled" && (
-                                    <button
-                                      type="button"
-                                      className="historical-action-pill cancel"
-                                      disabled={savingStatus}
-                                      onClick={(event) => {
-                                        event.stopPropagation();
-                                        handleQuickCancel(s);
-                                      }}
-                                    >
-                                      Cancel
-                                    </button>
-                                  )}
                                 </div>
                               </td>
                             </tr>
@@ -802,7 +854,6 @@ export default function SubscriptionsList() {
       {selectedSub && (
         <SubscriptionDetailsModal
           subscription={selectedSub}
-          initialEditMode={modalEditMode}
           gmailEmail={
             selectedAccount && selectedAccount !== "all"
               ? selectedAccount
@@ -817,7 +868,6 @@ export default function SubscriptionsList() {
             setSelectedSub(null);
           }}
           onClose={() => {
-            setModalEditMode(false);
             setSelectedSub(null);
           }}
         />

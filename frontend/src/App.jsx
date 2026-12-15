@@ -24,8 +24,6 @@ import ResetPassword from "./pages/ResetPassword";
 import SmsImport from "./pages/SmsImport";
 import SourceOnboarding from "./pages/SourceOnboarding";
 import SourceSetup from "./pages/SourceSetup";
-import BankSandboxConsent from "./pages/BankSandboxConsent";
-import BankCallback from "./pages/BankCallback";
 
 import { CurrencyProvider } from "./context/CurrencyContext";
 import { AuthProvider } from "./context/AuthContext";
@@ -50,8 +48,6 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/connect-gmail" element={<ConnectGmail />} />
         <Route path="/gmail-connected" element={<GmailConnected />} />
-        <Route path="/bank/sandbox-consent" element={<BankSandboxConsent />} />
-        <Route path="/bank/callback" element={<BankCallback />} />
         <Route element={<Dashboard />}>
           <Route path="/dashboard" element={<DashboardMain />} />
           <Route path="/payments" element={<PaymentsHistory />} />

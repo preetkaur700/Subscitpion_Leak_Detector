@@ -15,15 +15,12 @@ import {
   FiPlus,
   FiRefreshCw,
   FiSettings,
-  FiShield,
   FiTrendingDown,
   FiTrendingUp,
   FiUpload,
 } from "react-icons/fi";
 import AddSubscriptionModal from "../components/dashboard/AddSubscriptionModal";
 import ReceiptUploadModal from "../components/onboarding/ReceiptUploadModal";
-import BankConsentModal from "../components/dashboard/BankConsentModal";
-import BankAccountDetailsModal from "../components/dashboard/BankAccountDetailsModal";
 import BankStatementImportModal from "../components/dashboard/BankStatementImportModal";
 import CurrencySelector from "../components/dashboard/CurrencySelector";
 import NotificationBell from "../components/dashboard/NotificationBell";
@@ -37,7 +34,6 @@ import {
   startGmailConnection,
   syncGmailSubscriptions,
 } from "../services/gmailApi";
-import { getBankAccountsAndConnections, syncBankAccount } from "../services/bankApi";
 import { normalizeCurrency } from "../utils/currency";
 import "../styles/dashboardSources.css";
 import { getSourcePreferences } from "../services/authApi";
@@ -101,12 +97,7 @@ export default function DashboardMain() {
   const [syncFeedback, setSyncFeedback] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
-  const [showBankConsentModal, setShowBankConsentModal] = useState(false);
-  const [showBankDetailsModal, setShowBankDetailsModal] = useState(false);
   const [showStatementModal, setShowStatementModal] = useState(false);
-  const [bankSummary, setBankSummary] = useState({ connections: [], accounts: [] });
-  const [bankSyncing, setBankSyncing] = useState(false);
-  const [bankSyncReport, setBankSyncReport] = useState(null);
   const [gmailDisconnecting, setGmailDisconnecting] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [selectedSources, setSelectedSources] = useState([]);
@@ -124,6 +115,9 @@ export default function DashboardMain() {
   const user = dashboard?.user || {};
   const userName = user.name || user.email?.split("@")[0] || "User";
   const userEmail = user.email || "";
+  const visibleSelectedSources = selectedSources.filter(
+    (source) => !["bank_account", "financial_aggregator"].includes(String(source).toLowerCase())
+  );
 
   const { baseCurrency, format, convert } = useCurrency();
   const currency = normalizeCurrency(
@@ -257,23 +251,9 @@ export default function DashboardMain() {
       );
   }, [dashboard]);
 
-  const refreshBankSummary = () => {
-    getBankAccountsAndConnections()
-      .then((res) => {
-        if (res) {
-          setBankSummary({
-            connections: res.connections || [],
-            accounts: res.accounts || [],
-          });
-        }
-      })
-      .catch(() => {});
-  };
-
   useEffect(() => {
     getSourcePreferences().then((result) => setSelectedSources(result.sources || [])).catch(() => {});
     getSmsImports().then((result) => setSmsImportCount((result.imports || result.data || []).filter((item) => item.status === "confirmed").length)).catch(() => {});
-    refreshBankSummary();
   }, []);
 
   const isConnected = Boolean(gmailStatus.connected || dashboard?.gmail_connected);
@@ -345,47 +325,6 @@ export default function DashboardMain() {
       setSyncFeedback({ type: "error", message: error.message || "Unable to disconnect Gmail." });
     } finally {
       setGmailDisconnecting(false);
-    }
-  }
-
-  const activeBankConnection =
-    (bankSummary.connections || []).find((c) => c.status === "Active") ||
-    (bankSummary.connections || [])[0] ||
-    null;
-  const isBankActive = activeBankConnection?.status === "Active";
-  const activeBankAccounts = (bankSummary.accounts || []).filter(
-    (a) => a.status === "Active" && (!activeBankConnection || a.connection_id === activeBankConnection.id)
-  );
-
-  async function handleQuickBankSync() {
-    if (!activeBankConnection || bankSyncing) return;
-    setBankSyncing(true);
-    setBankSyncReport(null);
-    try {
-      const res = await syncBankAccount({ connectionId: activeBankConnection.id });
-      setBankSyncReport({
-        ok: true,
-        totalDatasetTransactions: res.totalDatasetTransactions ?? res.fetchedCount ?? 0,
-        fetchedCount: res.fetchedCount ?? 0,
-        insertedCount: res.insertedCount ?? 0,
-        duplicateCount: res.duplicateCount ?? 0,
-        recurringCandidatesDetected: res.recurringCandidatesDetected ?? 0,
-        confirmedRecurringCount: res.confirmedRecurringCount ?? 0,
-        rejectedPatternsCount: res.rejectedPatternsCount ?? 0,
-        detectionErrorsCount: Array.isArray(res.detectionErrors) ? res.detectionErrors.length : 0,
-        lastSyncedAt: res.lastSyncedAt || new Date().toISOString(),
-        error: null,
-      });
-      refreshBankSummary();
-      await refreshDashboard();
-    } catch (error) {
-      setBankSyncReport({
-        ok: false,
-        error: error.message || "Bank sync failed.",
-      });
-      setSyncFeedback({ type: "error", message: error.message || "Bank sync failed." });
-    } finally {
-      setBankSyncing(false);
     }
   }
 
@@ -528,95 +467,23 @@ export default function DashboardMain() {
               <div className="dashboard-source-card-head">
                 <span className="dashboard-source-card-title">
                   <FiCreditCard aria-hidden="true" />
-                  <strong>Bank Account</strong>
+                  <strong>Bank Statement</strong>
                 </span>
-                <span
-                  className={`source-status-pill ${
-                    isBankActive ? (activeBankConnection?.mode === "sandbox" ? "is-sandbox" : "is-connected") : "is-idle"
-                  }`}
-                >
-                  {isBankActive
-                    ? activeBankConnection?.mode === "sandbox"
-                      ? "Connected (Sandbox)"
-                      : "Connected"
-                    : activeBankConnection?.status || "Not Connected"}
-                </span>
+                <span className="source-status-pill is-idle">Import transactions</span>
               </div>
               <p className="dashboard-source-meta">
-                {isBankActive
-                  ? `${activeBankAccounts.filter((a) => a.is_selected).length}/${activeBankAccounts.length} account(s) selected · Last synced ${dateLabel(
-                      activeBankConnection.last_synced_at
-                    )}`
-                  : "Authorize RBI Account Aggregator consent to detect recurring debits without bank passwords."}
+                Upload CSV, XLS, XLSX, or PDF statements to review transactions and detect recurring UPI payments.
               </p>
             </div>
             <div className="dashboard-source-actions">
-              {!isBankActive ? (
-                <>
-                  <button
-                    type="button"
-                    className="source-card-btn-primary"
-                    onClick={() => setShowBankConsentModal(true)}
-                  >
-                    <FiShield aria-hidden="true" /> Connect Bank Account
-                  </button>
-                  <button
-                    type="button"
-                    className="source-card-btn-secondary"
-                    onClick={() => setShowStatementModal(true)}
-                  >
-                    Upload Statement
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="source-card-btn-primary"
-                    onClick={handleQuickBankSync}
-                    disabled={bankSyncing}
-                  >
-                    {bankSyncing ? "Syncing..." : "Sync Bank"}
-                  </button>
-                  <button
-                    type="button"
-                    className="source-card-btn-secondary"
-                    onClick={() => setShowBankDetailsModal(true)}
-                  >
-                    Manage / Accounts
-                  </button>
-                  <button
-                    type="button"
-                    className="source-card-btn-secondary"
-                    onClick={() => setShowStatementModal(true)}
-                  >
-                    Upload Statement
-                  </button>
-                </>
-              )}
-            </div>
-            {bankSyncReport && (
-              <div
-                className={`bank-sync-summary ${bankSyncReport.ok ? "is-ok" : "is-error"}`}
-                role="status"
+              <button
+                type="button"
+                className="source-card-btn-primary"
+                onClick={() => setShowStatementModal(true)}
               >
-                {bankSyncReport.ok ? (
-                  <>
-                    <span>Dataset: {bankSyncReport.totalDatasetTransactions}</span>
-                    <span>Fetched: {bankSyncReport.fetchedCount}</span>
-                    <span>Inserted: {bankSyncReport.insertedCount}</span>
-                    <span>Duplicates skipped: {bankSyncReport.duplicateCount}</span>
-                    <span>Recurring candidates: {bankSyncReport.recurringCandidatesDetected}</span>
-                    <span>Confirmed: {bankSyncReport.confirmedRecurringCount}</span>
-                    <span>Rejected patterns: {bankSyncReport.rejectedPatternsCount}</span>
-                    <span>Errors: {bankSyncReport.detectionErrorsCount}</span>
-                    <span>Last synced: {dateLabel(bankSyncReport.lastSyncedAt)}</span>
-                  </>
-                ) : (
-                  <span>Sync error: {bankSyncReport.error}</span>
-                )}
-              </div>
-            )}
+                <FiUpload aria-hidden="true" /> Upload Statement
+              </button>
+            </div>
           </article>
 
           <article className="dashboard-source-card">
@@ -647,9 +514,9 @@ export default function DashboardMain() {
             </div>
           </article>
         </div>
-        {selectedSources.length > 0 && (
+        {visibleSelectedSources.length > 0 && (
           <p className="dashboard-source-selected">
-            Preferred sources: {selectedSources.map((source) => source.toUpperCase()).join(" · ")} ·{" "}
+            Preferred sources: {visibleSelectedSources.map((source) => source.toUpperCase()).join(" · ")} ·{" "}
             <Link to="/import-sms">Import SMS</Link>
           </p>
         )}
@@ -954,29 +821,10 @@ export default function DashboardMain() {
         onSaved={refreshDashboard}
       />
 
-      <BankConsentModal
-        isOpen={showBankConsentModal}
-        onClose={() => setShowBankConsentModal(false)}
-      />
-
-      <BankAccountDetailsModal
-        isOpen={showBankDetailsModal}
-        onClose={() => setShowBankDetailsModal(false)}
-        onOpenStatementUpload={() => {
-          setShowBankDetailsModal(false);
-          setShowStatementModal(true);
-        }}
-        onUpdated={() => {
-          refreshBankSummary();
-          refreshDashboard();
-        }}
-      />
-
       <BankStatementImportModal
         isOpen={showStatementModal}
         onClose={() => setShowStatementModal(false)}
         onImported={() => {
-          refreshBankSummary();
           refreshDashboard();
         }}
       />
