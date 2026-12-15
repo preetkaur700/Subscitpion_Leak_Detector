@@ -4,13 +4,6 @@
    (Direct match to reference screenshot)
    ========================================================================== */
 
-body {
-    margin: 0;
-    background: #0a0e1a;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #cbd5e1;
-}
-
 .dashboard {
     display: flex;
     width: 100%;

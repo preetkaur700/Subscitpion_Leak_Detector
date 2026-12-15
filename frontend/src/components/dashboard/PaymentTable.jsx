@@ -329,6 +329,17 @@ function PaymentModal({ payment, allPayments = [], gmailEmail, onClose, onIgnore
     isDifferentCurrency && convertedVal !== null && !isNaN(convertedVal);
 
   const originalEmail = getOriginalGmailUrl(payment, gmailEmail);
+  const paymentSources = [
+    payment.source,
+    ...(Array.isArray(payment.linked_sources) ? payment.linked_sources : []),
+  ]
+    .filter((source) => typeof source === "string")
+    .map((source) => source.trim().toLowerCase());
+  const normalizedPrimarySource =
+    typeof payment.source === "string" ? payment.source.trim().toLowerCase() : "";
+  const isGmailSourcedPayment =
+    paymentSources.includes("gmail") ||
+    !normalizedPrimarySource;
   const isSubscription =
     payment.category === "SUBSCRIPTION" || payment.payment_type === "subscription";
   const isEligiblePotentialRecurring = Boolean(
@@ -502,16 +513,151 @@ function PaymentModal({ payment, allPayments = [], gmailEmail, onClose, onIgnore
         {!confirmingSub && message && <p className="payment-edit-success" role="status">{message}</p>}
         {!confirmingSub && error && !editing && <p className="payment-edit-error" role="alert">{error}</p>}
 
-        {editing && <form className="payment-edit-form" onSubmit={async (event) => { event.preventDefault(); setSaving(true); setError(""); setMessage(""); try { await onSave(form); setEditing(false); setMessage("Payment changes saved."); } catch (saveError) { setError(saveError.message || "Unable to save changes."); } finally { setSaving(false); } }}>
-          <label>Merchant name<input required maxLength={255} value={form.service_name} onChange={(e) => setForm({ ...form, service_name: e.target.value })}/></label>
-          <div className="payment-edit-grid"><label>Amount<input type="number" min="0.01" step="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}/></label><label>Currency<input required maxLength={3} value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })}/></label></div>
-          <div className="payment-edit-grid"><label>Transaction date<input type="date" value={form.payment_date} onChange={(e) => setForm({ ...form, payment_date: e.target.value })}/></label><label>Payment type<select value={form.payment_type} onChange={(e) => setForm({ ...form, payment_type: e.target.value })}><option value="subscription">Subscription</option><option value="payment">Payment</option><option value="unclassified">Unclassified</option></select></label></div>
-          <div className="payment-edit-grid"><label>Payment status<select value={form.payment_status} onChange={(e) => setForm({ ...form, payment_status: e.target.value })}><option value="completed">Completed</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option><option value="needs_review">Needs review</option><option value="trial">Trial</option></select></label>{form.payment_type === "subscription" && <label>Billing cycle<select value={form.billing_cycle} onChange={(e) => setForm({ ...form, billing_cycle: e.target.value })}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option><option value="half-yearly">Half-yearly</option></select></label>}</div>
-          {form.payment_type === "subscription" && <label>Next renewal date<input type="date" value={form.next_billing_date} onChange={(e) => setForm({ ...form, next_billing_date: e.target.value })}/></label>}
-          <label>Notes<textarea rows={3} maxLength={2000} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })}/></label>
-          {error && <p className="payment-edit-error" role="alert">{error}</p>}{message && <p className="payment-edit-success" role="status">{message}</p>}
-          <div className="payment-edit-actions"><button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button><button type="button" disabled={saving} onClick={() => { setEditing(false); setError(""); }}>Cancel</button></div>
-        </form>}
+        {editing && (
+          <form
+            className="payment-edit-form payment-details-edit-form"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              setSaving(true);
+              setError("");
+              setMessage("");
+              try {
+                await onSave(form);
+                setEditing(false);
+                setMessage("Payment changes saved.");
+              } catch (saveError) {
+                setError(saveError.message || "Unable to save changes.");
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            <label className="payment-edit-field--wide">
+              Merchant name
+              <input
+                required
+                maxLength={255}
+                value={form.service_name}
+                onChange={(e) => setForm({ ...form, service_name: e.target.value })}
+              />
+            </label>
+
+            <div className="payment-edit-grid">
+              <label>
+                Amount
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  required
+                  value={form.amount}
+                  onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                />
+              </label>
+              <label>
+                Currency
+                <input
+                  required
+                  maxLength={3}
+                  value={form.currency}
+                  onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })}
+                />
+              </label>
+            </div>
+
+            <div className="payment-edit-grid">
+              <label>
+                Transaction date
+                <input
+                  type="date"
+                  value={form.payment_date}
+                  onChange={(e) => setForm({ ...form, payment_date: e.target.value })}
+                />
+              </label>
+              <label>
+                Payment type
+                <select
+                  value={form.payment_type}
+                  onChange={(e) => setForm({ ...form, payment_type: e.target.value })}
+                >
+                  <option value="subscription">Subscription</option>
+                  <option value="payment">Payment</option>
+                  <option value="unclassified">Unclassified</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="payment-edit-grid">
+              <label className={form.payment_type === "subscription" ? "" : "payment-edit-field--wide"}>
+                Payment status
+                <select
+                  value={form.payment_status}
+                  onChange={(e) => setForm({ ...form, payment_status: e.target.value })}
+                >
+                  <option value="completed">Completed</option>
+                  <option value="pending">Pending</option>
+                  <option value="failed">Failed</option>
+                  <option value="refunded">Refunded</option>
+                  <option value="needs_review">Needs review</option>
+                  <option value="trial">Trial</option>
+                </select>
+              </label>
+              {form.payment_type === "subscription" && (
+                <label>
+                  Billing cycle
+                  <select
+                    value={form.billing_cycle}
+                    onChange={(e) => setForm({ ...form, billing_cycle: e.target.value })}
+                  >
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="yearly">Yearly</option>
+                    <option value="half-yearly">Half-yearly</option>
+                  </select>
+                </label>
+              )}
+            </div>
+
+            <div className="payment-edit-grid">
+              {form.payment_type === "subscription" && (
+                <label>
+                  Next renewal date
+                  <input
+                    type="date"
+                    value={form.next_billing_date}
+                    onChange={(e) => setForm({ ...form, next_billing_date: e.target.value })}
+                  />
+                </label>
+              )}
+              <label className={form.payment_type === "subscription" ? "" : "payment-edit-field--wide"}>
+                Notes
+                <textarea
+                  rows={3}
+                  maxLength={2000}
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                />
+              </label>
+            </div>
+
+            {error && <p className="payment-edit-error" role="alert">{error}</p>}
+            {message && <p className="payment-edit-success" role="status">{message}</p>}
+            <div className="payment-edit-actions">
+              <button type="submit" disabled={saving}>
+                {saving ? "Saving…" : "Save changes"}
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => { setEditing(false); setError(""); }}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
 
         <dl>
           <div>
@@ -681,7 +827,7 @@ function PaymentModal({ payment, allPayments = [], gmailEmail, onClose, onIgnore
               <LuCircleCheck aria-hidden="true" /> Confirm &amp; Track Subscription
             </button>
           )}
-          {!editing && !confirmingSub && !payment.is_bank_transaction && (
+          {!editing && !confirmingSub && !payment.is_bank_transaction && !isGmailSourcedPayment && (
             <button type="button" className="payment-edit-btn" onClick={() => { setEditing(true); setMessage(""); }}>
               <LuPencil aria-hidden="true"/> Edit payment
             </button>

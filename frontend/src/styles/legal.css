@@ -313,7 +313,7 @@
   margin-top: 8px;
 }
 
-.social-icons a {
+.social-icons .social-icon {
   font-size: 18px;
   color: var(--color-purple-primary);
 }

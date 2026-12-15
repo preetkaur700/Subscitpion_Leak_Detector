@@ -232,3 +232,4 @@ async function main() {
 }
 
 main().catch(err => { console.error(`Cleanup stopped safely: ${err.message}`); process.exitCode = 1; });
+

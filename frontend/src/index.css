@@ -124,6 +124,12 @@ a:hover {
   color: #9333ea;
 }
 
+/* Keep keyboard focus visible across route-level and shared controls. */
+:focus-visible {
+  outline: 3px solid rgba(124, 58, 237, 0.72);
+  outline-offset: 2px;
+}
+
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 7px;

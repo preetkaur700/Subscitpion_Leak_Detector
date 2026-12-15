@@ -101,16 +101,21 @@
   line-height: 1.5;
 }
 
-.landing-footer .social-icons a {
-  color: #7c3aed;
-  border-color: #e9ddfb;
-  background: #f8fafc;
+.landing-footer .social-icons {
+  display: flex;
+  gap: 12px;
 }
 
-.landing-footer .social-icons a:hover {
-  color: #ffffff;
-  border-color: #7c3aed;
-  background: #7c3aed;
+.landing-footer .social-icons .social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e9ddfb;
+  border-radius: 50%;
+  color: #7c3aed;
+  background: #f8fafc;
 }
 
 .landing-footer-bottom {
