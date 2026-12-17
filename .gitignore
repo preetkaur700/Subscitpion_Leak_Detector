@@ -1,7 +1,0 @@
-testsprite_tests/tmp/
-testsprite_tests/tmp/config.json
-
-# Local credentials and runtime configuration
-.env
-.env.*
-!.env.example
