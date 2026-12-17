@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "SubSense AI Usage Tracker",
+  "version": "1.0.0",
+  "description": "Counts active time on supported subscription websites after you connect and consent.",
+  "permissions": ["storage", "idle", "alarms"],
+  "host_permissions": [
+    "http://localhost:5000/*",
+    "https://*.netflix.com/*",
+    "https://*.spotify.com/*",
+    "https://*.youtube.com/*",
+    "https://*.disneyplus.com/*",
+    "https://*.primevideo.com/*",
+    "https://*.chatgpt.com/*",
+    "https://*.microsoft365.com/*",
+    "https://*.adobe.com/*",
+    "https://*.canva.com/*",
+    "https://*.notion.so/*"
+  ],
+  "optional_host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "SubSense usage tracking" }
+}

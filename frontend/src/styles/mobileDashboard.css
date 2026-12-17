@@ -1,0 +1,574 @@
+/* Only affect tablet and mobile dashboard layouts. Desktop rules stay untouched. */
+.dashboard-mobile-brand,
+.mobile-bottom-nav { display: none; }
+
+/* At these widths the sidebar is fixed off-canvas. The redesign's desktop
+   flex sizing (main width: 0) only works while that sidebar occupies a flex
+   column, so switch the shared shell to normal block flow and give main the
+   full viewport width. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dashboard {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard .dashboard-app-shell {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard .dashboard-app-shell > .main {
+    display: flex;
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 22px 24px 36px;
+    box-sizing: border-box;
+  }
+}
+
+/* Tablet layouts are scoped below 1025px so the laptop grid remains unchanged. */
+@media (min-width: 768px) and (max-width: 900px) {
+  .dashboard .finora-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header"
+      "hero"
+      "total"
+      "sources"
+      "stats"
+      "upcoming"
+      "chart"
+      "categories"
+      "ai";
+    align-items: start;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 14px;
+  }
+
+  .dashboard .dashboard-topbar {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .dashboard .dashboard-topbar-left { flex: 1 1 auto; gap: 10px; }
+  .dashboard .dashboard-topbar-left > div { min-width: 0; }
+  .dashboard .dashboard-page-title { font-size: 21px; }
+  .dashboard .dashboard-page-subtitle { font-size: 12px; }
+  .dashboard .dashboard-topbar-right { flex: 0 0 auto; flex-wrap: nowrap; gap: 7px; }
+  .dashboard .header-user-name,
+  .dashboard .header-user-caret { display: none; }
+  .dashboard .header-user-pill { width: 40px; justify-content: center; padding: 4px; }
+  .dashboard .fx-currency-selector-btn { gap: 4px; padding-inline: 8px; font-size: 12px; }
+
+  .dashboard .welcome-ai-banner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px;
+  }
+  .dashboard .welcome-banner-copy { flex: 1 1 60%; min-width: 0; }
+  .dashboard .welcome-banner-title { max-width: 100%; font-size: clamp(23px, 3vw, 29px); line-height: 1.18; }
+  .dashboard .welcome-banner-desc { max-width: 100%; font-size: 13px; }
+  .dashboard .welcome-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dashboard .welcome-banner-visual { flex: 0 1 40%; min-width: 145px; transform: scale(.82); transform-origin: center; }
+
+  .dashboard .total-spending-hero-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "amount amount" "bottom bottom";
+    align-self: start;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    gap: 7px;
+    padding: 14px 18px;
+  }
+  .dashboard .total-spending-top { grid-area: top; }
+  .dashboard .total-spending-amount-row { grid-area: amount; }
+  .dashboard .total-spending-bottom { grid-area: bottom; gap: 8px; }
+  .dashboard .total-spending-amount { font-size: clamp(25px, 3.5vw, 32px); }
+  .dashboard .total-spending-decoration { right: 20px; bottom: -12px; width: 72px; height: 72px; font-size: 40px; }
+
+  .dashboard .dashboard-source-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dashboard .dashboard-source-card { min-width: 0; min-height: 0; }
+  .dashboard .dashboard-source-card:last-child { grid-column: 1 / -1; }
+  .dashboard .dashboard-source-meta { overflow-wrap: anywhere; }
+  .dashboard .dashboard-source-actions { flex-wrap: wrap; }
+  .dashboard .dashboard-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard .dashboard-summary-card { min-width: 0; }
+  .dashboard .upcoming-payments-card,
+  .dashboard .chart-section-card,
+  .dashboard .top-categories-card,
+  .dashboard .single-ai-insight-card { width: 100%; max-width: 100%; min-width: 0; align-self: start; height: auto; min-height: 0; }
+}
+
+@media (min-width: 901px) and (max-width: 1024px) {
+  .dashboard .finora-dashboard {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "header header"
+      "hero hero"
+      "total total"
+      "sources sources"
+      "stats stats"
+      "upcoming upcoming"
+      "chart categories"
+      "chart ai";
+    align-items: start;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 16px;
+  }
+
+  .dashboard .dashboard-topbar { flex-wrap: nowrap; gap: 12px; }
+  .dashboard .dashboard-topbar-left { flex: 1 1 auto; gap: 12px; }
+  .dashboard .dashboard-topbar-left > div { min-width: 0; }
+  .dashboard .dashboard-topbar-right { flex: 0 0 auto; flex-wrap: nowrap; gap: 8px; }
+  .dashboard .header-user-name,
+  .dashboard .header-user-caret { display: none; }
+  .dashboard .header-user-pill { width: 40px; justify-content: center; padding: 4px; }
+  .dashboard .fx-currency-selector-btn { padding-inline: 9px; font-size: 12px; }
+
+  .dashboard .welcome-ai-banner { display: flex; flex-direction: row; align-items: center; gap: 16px; padding: 20px 24px; }
+  .dashboard .welcome-banner-copy { flex: 1 1 60%; min-width: 0; }
+  .dashboard .welcome-banner-title { max-width: 100%; font-size: clamp(27px, 3vw, 32px); line-height: 1.18; }
+  .dashboard .welcome-banner-desc { max-width: 100%; }
+  .dashboard .welcome-banner-visual { flex: 0 1 40%; min-width: 180px; transform: scale(.9); transform-origin: center; }
+  .dashboard .welcome-banner-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+
+  .dashboard .total-spending-hero-card { display: flex; flex-direction: column; align-self: start; width: 100%; height: auto; min-height: 0; gap: 8px; padding: 16px 20px; }
+  .dashboard .total-spending-amount { font-size: clamp(28px, 3vw, 34px); }
+  .dashboard .total-spending-decoration { right: 22px; bottom: -14px; width: 80px; height: 80px; font-size: 44px; }
+  .dashboard .dashboard-source-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dashboard .dashboard-source-card { min-width: 0; min-height: 0; }
+  .dashboard .dashboard-source-card:last-child { grid-column: 1 / -1; }
+  .dashboard .dashboard-source-meta { overflow-wrap: anywhere; }
+  .dashboard .dashboard-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard .dashboard-summary-card { min-width: 0; }
+  .dashboard .upcoming-payments-card,
+  .dashboard .chart-section-card,
+  .dashboard .top-categories-card,
+  .dashboard .single-ai-insight-card { width: 100%; max-width: 100%; min-width: 0; align-self: start; height: auto; min-height: 0; }
+  .dashboard .top-categories-card .card-section-header { gap: 8px; }
+  .dashboard .top-categories-card .card-section-title { font-size: 15px; }
+  .dashboard .top-categories-card .view-all-link { font-size: 11px; }
+}
+
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body { overflow-x: hidden; }
+
+  .dashboard {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow-x: clip;
+    background: var(--dash-bg);
+  }
+
+  .dashboard-app-shell {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .dashboard .dashboard-app-shell .main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 12px calc(64px + env(safe-area-inset-bottom));
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .dashboard .finora-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header"
+      "hero"
+      "total"
+      "stats"
+      "sources"
+      "upcoming"
+      "chart"
+      "categories"
+      "ai";
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    gap: 12px;
+  }
+
+  .dashboard .dashboard-topbar {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 38px 38px;
+    grid-template-areas:
+      "menu brand notifications profile"
+      "title title title title";
+    align-items: center;
+    gap: 7px 6px;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .dashboard .dashboard-topbar-left,
+  .dashboard .dashboard-topbar-right { display: contents; }
+
+  .dashboard .dashboard-topbar-left > .sidebar-toggle-btn {
+    grid-area: menu;
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+
+  .dashboard .dashboard-mobile-brand {
+    grid-area: brand;
+    display: inline-flex;
+    justify-self: center;
+    align-items: center;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .dashboard .dashboard-mobile-brand .subsense-brand-logo { min-width: 0; }
+  .dashboard .dashboard-mobile-brand .brand-title { font-size: 16px; }
+  .dashboard .dashboard-topbar-left > div { grid-area: title; width: 100%; min-width: 0; }
+  .dashboard .dashboard-page-title { font-size: 20px; }
+  .dashboard .dashboard-page-subtitle { max-width: 100%; font-size: 12px; line-height: 1.35; }
+
+  .dashboard .dashboard-currency-wrap { display: none !important; }
+
+  .dashboard .mobile-header-notifications {
+    grid-area: notifications;
+    align-self: center;
+    justify-self: center;
+    position: relative;
+    z-index: 20;
+  }
+
+  /* When opened, the menu takes its own row below the header instead of covering cards. */
+  .dashboard .mobile-header-notifications:has(.notification-dropdown) {
+    display: contents;
+  }
+
+  .dashboard .mobile-header-notifications:has(.notification-dropdown) > .notification-bell-btn {
+    grid-area: notifications;
+  }
+
+  .dashboard .mobile-header-notifications:has(.notification-dropdown) > .notification-dropdown {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: min(58vh, 520px);
+    margin: 0 auto 2px;
+    transform: none;
+    transform-origin: top center;
+    z-index: 1200;
+  }
+
+  .dashboard .notification-bell-btn,
+  .dashboard .header-user-pill {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .dashboard .header-profile-dropdown-wrap { grid-area: profile; justify-self: end; }
+  .dashboard .header-user-name,
+  .dashboard .header-user-caret { display: none; }
+
+  .dashboard .dashboard-source-hub,
+  .dashboard .dashboard-summary-grid,
+  .dashboard .welcome-ai-banner,
+  .dashboard .total-spending-hero-card,
+  .dashboard .upcoming-payments-card,
+  .dashboard .chart-section-card,
+  .dashboard .top-categories-card,
+  .dashboard .single-ai-insight-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: 0;
+  }
+
+  .dashboard .dashboard-source-grid { grid-template-columns: minmax(0, 1fr); }
+  .dashboard .dashboard-source-card:last-child { grid-column: auto; }
+  .dashboard .dashboard-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard .dashboard-summary-card { min-width: 0; min-height: 78px; padding: 10px; }
+
+  .dashboard .finora-dashboard .welcome-ai-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 14px;
+  }
+
+  .dashboard .welcome-eyebrow { padding: 3px 8px; font-size: 10px; }
+  .dashboard .welcome-banner-title { max-width: 100%; margin: 1px 0 0; font-size: 19px; line-height: 1.2; }
+  .dashboard .welcome-banner-desc { max-width: 100%; margin: 0; font-size: 12px; line-height: 1.4; }
+  .dashboard .welcome-banner-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+  .dashboard .welcome-banner-actions > .btn-primary-purple,
+  .dashboard .welcome-banner-actions > .dashboard-hero-gmail-action,
+  .dashboard .welcome-banner-actions > .dashboard-how-link { min-height: 34px; padding: 8px 10px; font-size: 11px; }
+  .dashboard .finora-dashboard .welcome-banner-visual { display: none; }
+
+  .dashboard .dashboard-source-hub { padding: 12px; }
+  .dashboard .dashboard-source-heading { margin-bottom: 9px; }
+  .dashboard .dashboard-source-heading h2 { font-size: 16px; }
+  .dashboard .dashboard-source-grid { gap: 8px; }
+  .dashboard .dashboard-source-card { width: 100%; max-width: 100%; min-width: 0; min-height: 0; gap: 8px; padding: 10px; }
+  .dashboard .dashboard-source-card > div { min-width: 0; }
+  .dashboard .dashboard-source-card-head { align-items: center; gap: 7px; min-width: 0; }
+  .dashboard .dashboard-source-card-title { min-width: 0; }
+  .dashboard .dashboard-source-meta { min-width: 0; margin-top: 6px; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; word-break: break-word; }
+  .dashboard .dashboard-source-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .dashboard .dashboard-source-actions > button { min-height: 32px; padding: 6px 9px; font-size: 11px; }
+  .dashboard .source-status-pill { flex: 0 0 auto; font-size: 10px; }
+
+  .dashboard .total-spending-hero-card { position: relative; align-self: start; width: 100%; height: auto; min-width: 0; min-height: 0; gap: 7px; padding: 13px 14px; overflow: hidden; }
+  .dashboard .total-spending-top,
+  .dashboard .total-spending-amount-row,
+  .dashboard .total-spending-bottom { position: relative; z-index: 1; min-width: 0; }
+  .dashboard .total-spending-top { align-items: flex-start; }
+  .dashboard .total-spending-amount { max-width: calc(100% - 36px); font-size: clamp(23px, 6.5vw, 28px); overflow-wrap: anywhere; }
+  .dashboard .total-spending-caption,
+  .dashboard .total-spending-delta { font-size: 11px; }
+  .dashboard .total-spending-decoration { right: 8px; bottom: 4px; width: 48px; height: 48px; font-size: 26px; }
+
+  .dashboard .chart-section-card,
+  .dashboard .top-categories-card,
+  .dashboard .single-ai-insight-card { align-self: stretch; height: auto; min-height: 0; }
+  .dashboard .spending-chart-canvas { width: 100%; min-width: 0; }
+  .dashboard .top-categories-card { padding: 14px; }
+  .dashboard .top-categories-card .card-section-header { gap: 8px; }
+  .dashboard .top-categories-card .card-section-title { font-size: 15px; }
+  .dashboard .top-categories-card .view-all-link { font-size: 11px; }
+  .dashboard .single-ai-insight-card .view-all-link { font-size: 11px; }
+
+  .dashboard .upcoming-payments-card { align-self: start; height: auto; min-height: 0; padding: 12px; }
+  .dashboard .upcoming-payments-card .card-section-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+  .dashboard .upcoming-payments-card .card-section-title { min-width: 0; font-size: 15px; }
+  .dashboard .upcoming-payments-card .view-all-link { flex: 0 0 auto; white-space: nowrap; font-size: 11px; }
+  .dashboard .upcoming-payments-card .compact-card-list { gap: 7px; }
+  .dashboard .upcoming-payments-card .compact-list-row { min-width: 0; gap: 8px; padding: 8px; }
+  .dashboard .upcoming-payments-card .compact-row-left { flex: 1 1 auto; min-width: 0; gap: 7px; }
+  .dashboard .upcoming-payments-card .compact-row-meta { flex: 1 1 auto; min-width: 0; }
+  .dashboard .upcoming-payments-card .compact-row-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .dashboard .upcoming-payments-card .compact-row-sub { overflow-wrap: anywhere; }
+  .dashboard .upcoming-payments-card .compact-row-right { flex: 0 0 auto; }
+  .dashboard .upcoming-payments-card .compact-row-amount { font-size: 12px; }
+
+  .dashboard .mobile-bottom-nav {
+    position: fixed;
+    z-index: 950;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--dash-border);
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 -5px 18px rgba(43, 23, 75, .08);
+    backdrop-filter: blur(12px);
+  }
+
+  .dashboard .mobile-bottom-nav-item {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 2px;
+    border-radius: 10px;
+    color: #81788d;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .dashboard .mobile-bottom-nav-item svg { width: 18px; height: 18px; flex: 0 0 auto; }
+  .dashboard .mobile-bottom-nav-item.is-active { background: #f1eaff; color: #7134c5; }
+}
+
+/* Shared mobile layout layer for every authenticated dashboard page. */
+@media (max-width: 1024px) {
+  .dashboard .notifications-page > .notifications-header { display: none; }
+  .dashboard .notifications-page > .notifications-responsive-header { display: block; }
+}
+
+@media (max-width: 767px) {
+  .dashboard .main,
+  .dashboard .dashboard-section,
+  .dashboard .finora-dashboard,
+  .dashboard .unified-page-header,
+  .dashboard .unified-page-topbar {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .dashboard .dashboard-section > *,
+  .dashboard .finora-dashboard > * { min-width: 0; max-width: 100%; }
+
+  .dashboard .unified-page-topbar {
+    position: relative;
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-areas: "menu controls" "title-icon title-copy";
+    align-items: center;
+    gap: 10px 8px;
+    overflow: visible;
+    min-height: 0;
+    padding: max(10px, env(safe-area-inset-top)) 16px 12px;
+    border-bottom: 1px solid #eee8f6;
+    background: linear-gradient(180deg, #fbf9ff, #fff);
+  }
+  .dashboard .unified-page-heading { display: contents; }
+  .dashboard .unified-page-menu { grid-area: menu; display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; padding: 0; border: 1px solid #e7dbf8; border-radius: 12px; background: #fff; color: #7134c5; font-size: 16px; cursor: pointer; box-shadow: 0 2px 8px rgba(43,27,71,.06); transition: background-color .18s ease, box-shadow .18s ease, border-color .18s ease, transform .18s ease; }
+  .dashboard .unified-page-menu:active { transform: translateY(1px); }
+  .dashboard .unified-page-menu:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+  .dashboard .unified-page-brand { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 5px); left: 50%; z-index: 1; display: inline-flex; align-items: center; min-width: 0; max-width: calc(100% - 140px); overflow: hidden; transform: translateX(-50%); text-decoration: none; }
+  .dashboard .unified-page-brand .subsense-brand-logo { min-width: 0; gap: 7px !important; }
+  .dashboard .unified-page-brand .brand-icon-svg { width: 27px; height: 26px; }
+  .dashboard .unified-page-brand .subsense-logo-title { white-space: nowrap; }
+  .dashboard .unified-page-mobile-spacer { display: none; }
+  .dashboard .unified-page-heading .payments-title-icon { grid-area: title-icon; width: 38px; height: 38px; flex: 0 0 38px; }
+  .dashboard .unified-page-heading-copy { grid-area: title-copy; width: 100%; min-width: 0; }
+  .dashboard .unified-page-heading-copy .dashboard-page-title { margin: 0; font-size: var(--dashboard-page-title-size, 22px); line-height: 1.2; white-space: nowrap; }
+  .dashboard .unified-page-heading-copy .dashboard-page-subtitle { width: 100%; max-width: 100%; min-width: 0; margin: 3px 0 0; font-size: var(--dashboard-secondary-size, 13px); line-height: 1.4; white-space: normal; word-break: normal; overflow-wrap: break-word; }
+  .dashboard .unified-page-controls { display: flex; grid-area: controls; min-width: 0; align-items: center; justify-content: flex-end; gap: 6px; }
+  .dashboard .unified-page-controls > .fx-currency-selector-container,
+  .dashboard .unified-page-controls .dashboard-currency-wrap,
+  .dashboard .unified-page-controls > .btn-add-sub-header,
+  .dashboard .unified-page-controls > .settings-add-subscription,
+  .dashboard .unified-page-controls > .notif-page-action-btn { display: none !important; }
+  .dashboard .unified-page-controls > .header-profile-dropdown-wrap,
+  .dashboard .unified-page-controls > .header-user-pill { display: flex; width: 38px; height: 38px; min-width: 38px; flex: 0 0 38px; align-items: center; justify-content: center; padding: 0; border: 1px solid #e7dbf8; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(43,27,71,.06); }
+  .dashboard .unified-page-controls > .header-profile-dropdown-wrap > .header-user-pill { display:flex; width:36px; height:36px; min-width:36px; justify-content:center; padding:0; border:0; border-radius:11px; background:transparent; box-shadow:none; }
+  .dashboard .unified-page-controls > .notification-bell-container,
+  .dashboard .unified-page-controls > *:has(.notification-bell-container) { display: grid !important; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; }
+  .dashboard .unified-page-controls .notification-bell-container { position: relative; }
+  .dashboard .unified-page-controls .notification-bell-btn { display: grid; width: 38px; height: 38px; place-items: center; padding: 0; border: 1px solid #e7dbf8; border-radius: 12px; background: #fff; color: #7134c5; box-shadow: 0 2px 8px rgba(43,27,71,.06); transition: background-color .18s ease, box-shadow .18s ease, border-color .18s ease, transform .18s ease; }
+  .dashboard .unified-page-controls .notification-bell-btn:active,
+  .dashboard .unified-page-controls .header-user-pill:active { transform: translateY(1px); }
+  .dashboard .unified-page-controls .notification-bell-btn:focus-visible,
+  .dashboard .unified-page-controls .header-user-pill:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+  .dashboard .unified-page-controls .header-user-avatar { width: 28px; height: 28px; flex: 0 0 28px; }
+  .dashboard .unified-page-controls .header-user-name,
+  .dashboard .unified-page-controls .header-user-caret { display: none !important; }
+  .dashboard .unified-page-controls > .btn-add-sub-header,
+  .dashboard .unified-page-controls > .settings-add-subscription,
+  .dashboard .unified-page-controls > .notif-page-action-btn { grid-area: mobile-action; justify-self: end; min-height: 40px; }
+
+  .dashboard:has(.payments-page) .mobile-bottom-nav { display: flex; }
+  .dashboard .payments-page .payments-mobile-bottom-nav { display: none !important; }
+
+  .dashboard .payments-page .payments-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    grid-template-areas: "copy art" "action action";
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 0;
+    padding: 16px;
+  }
+  .dashboard .payments-page .payments-hero-copy { grid-area: copy; min-width: 0; }
+  .dashboard .payments-page .payments-hero-art { grid-area: art; justify-self: end; width: 104px; height: 76px; }
+  .dashboard .payments-page .payments-hero-action { grid-area: action; min-height: 42px; }
+
+  .dashboard.dashboard-light .subscriptions-page .subscriptions-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 124px;
+    grid-template-areas: "copy art" "action action";
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 0;
+    padding: 16px;
+  }
+  .dashboard .subscriptions-page .subscriptions-hero-copy { grid-area: copy; min-width: 0; }
+  .dashboard .subscriptions-page .subscriptions-hero-art { grid-area: art; justify-self: end; width: 124px; height: 88px; margin: 0; }
+  .dashboard .subscriptions-page .subscriptions-hero-add { grid-area: action; width: 100%; min-height: 42px; }
+
+  .dashboard .analytics-dashboard .analytics-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    grid-template-areas: "copy art" "actions actions";
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 0;
+    padding: 16px;
+  }
+  .dashboard .analytics-dashboard .analytics-hero-copy { grid-area: copy; min-width: 0; }
+  .dashboard .analytics-dashboard .analytics-hero-copy h2 { margin: 5px 0; font-size: 20px; line-height: 1.2; }
+  .dashboard .analytics-dashboard .analytics-hero-copy p { font-size: 13px; line-height: 1.4; }
+  .dashboard .analytics-dashboard .analytics-hero-visual { grid-area: art; justify-self: end; width: 112px; height: 78px; }
+  .dashboard .analytics-dashboard .analytics-hero-actions { grid-area: actions; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 7px; }
+  .dashboard .analytics-dashboard .analytics-hero-actions button { min-width: 0; min-height: 40px; padding-inline: 8px; font-size: 12px; }
+  .dashboard .analytics-dashboard .analytics-hero-actions .analytics-hero-add { grid-column: 1 / -1; }
+
+  .dashboard .finora-dashboard .welcome-ai-banner { min-height: 0; padding: 16px; gap: 8px; }
+  .dashboard .finora-dashboard .welcome-banner-title { font-size: clamp(20px, 5.5vw, 24px); }
+  .dashboard .finora-dashboard .welcome-banner-desc { font-size: 13px; }
+
+  .dashboard .modal-backdrop,
+  .dashboard .modal-overlay,
+  .dashboard .settings-modal-backdrop,
+  .dashboard .analytics-modal-backdrop { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+  .dashboard .modal-content,
+  .dashboard .modal-card,
+  .dashboard .analytics-detail-modal { width: 100%; max-width: 560px; max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; box-sizing: border-box; }
+}
+
+@media (max-width: 480px) {
+  .dashboard .payments-page .payments-hero,
+  .dashboard.dashboard-light .subscriptions-page .subscriptions-hero,
+  .dashboard .analytics-dashboard .analytics-hero { padding: 16px; border-radius: 18px; }
+  .dashboard .payments-page .payments-hero h2,
+  .dashboard.dashboard-light .subscriptions-page .subscriptions-hero h2,
+  .dashboard .analytics-dashboard .analytics-hero-copy h2 { font-size: clamp(20px, 5.5vw, 24px); }
+  .dashboard .payments-page .payments-hero p,
+  .dashboard.dashboard-light .subscriptions-page .subscriptions-hero p,
+  .dashboard .analytics-dashboard .analytics-hero-copy p { font-size: 13px; }
+  .dashboard .payments-page .payments-hero-action,
+  .dashboard .subscriptions-page .subscriptions-hero-add,
+  .dashboard .analytics-dashboard .analytics-hero-actions button { min-height: 40px; }
+}
